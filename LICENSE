@@ -1,0 +1,23 @@
+BudakAlit — Hak Cipta (c) 2026 Rizal Abdurrahman (Kamonesan, Apps & Embedde), Kuningan, Jawa Barat.
+Semua hak dilindungi.
+
+Repo ini BELUM memakai lisensi sumber terbuka.
+
+Diizinkan, tanpa biaya:
+  - menggunakan konfigurator ini untuk membuat dan membangun firmware BudakAlit bagi
+    keperluan pribadi, kelas, dan pendidikan;
+  - mempelajari cara kerjanya.
+
+TIDAK diizinkan tanpa izin tertulis dari pembuat:
+  - mendistribusikan ulang, menjual, atau menerbitkan ulang sumber BudakAlit
+    (mesin "Tiny", bobot model, kamus fakta, rute deterministik, blok) baik utuh
+    maupun sebagian, termasuk hasil membongkar berkas paket (core/budakalit.pack);
+  - membuat karya turunan untuk disebarluaskan.
+
+Pembuat berencana membuka seluruh sumber di kemudian hari.
+
+Komponen pihak ketiga memakai lisensinya sendiri:
+  - fflate (vendor/fflate.min.js) — MIT.
+  - aset gambar dari PILAR Rangkai Lab (vendor/rangkai_art.js) — MIT.
+
+Hubungi: rizalabdurrahman05@guru.smp.belajar.id

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BudakAlit Configurator</title>
+<meta name="description" content="Konfigurator BudakAlit: LLM mungil + blok pemrograman realtime untuk MCU. Pilih board, colok modul, ekspor sumber build.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5b3f">
+<link rel="icon" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<script>if(window.__TAURI__||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("appshell");</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0c1310);--card:light-dark(#fff,#141f1a);--ink:light-dark(#13201a,#e3eee8);--mute:light-dark(#5a6b62,#93a89c);--line:light-dark(#d8e0da,#22322a);--pcb:#0f5b3f;--cu:#d08a3b;--bad:#d64545;--warn:#d9a21b;--ok:#1f9d63}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--pcb);color:#e9f7ef;padding:14px max(3vw,14px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}header p{margin:0;opacity:.8;font-size:13px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:14px;padding:14px max(3vw,14px);max-width:1500px;margin:0 auto}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 10px;text-transform:none;color:var(--mute);font-weight:600}
+.boards{display:grid;gap:8px}
+.bd{border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;background:transparent;color:inherit;text-align:left;font:inherit;min-height:44px}
+.bd b{display:block}.bd small{color:var(--mute)}.bd[aria-pressed=true]{border-color:var(--cu);background:light-dark(#fff6ec,#231a10)}
+.bd:focus-visible,.mod:focus-within,button:focus-visible,select:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.tog{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}.tog input{width:18px;height:18px;accent-color:var(--pcb)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.mod{border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.mod.on{border-color:var(--pcb);background:light-dark(#ecf7f1,#10261c)}.mod.dis{opacity:.45}
+.mod small{display:block;color:var(--mute);font-size:12px}.mod input{margin-top:3px;accent-color:var(--pcb)}
+.tag{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--warn);color:#000}.tag.no{background:var(--bad);color:#fff}
+.header{display:flex;flex-wrap:wrap;gap:4px}
+.pin{font:12px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:6px;padding:4px 6px;min-width:58px;text-align:center}
+.pin.used{color:#fff;border-color:transparent}.pin.bad{outline:2px solid var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:600;font-size:12px}select{font:inherit;font-size:14px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:inherit;min-height:34px}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 2px}.bar i{display:block;height:100%;background:var(--ok)}
+.iss{padding:7px 9px;border-radius:8px;margin:6px 0;font-size:13.5px;border-left:4px solid}
+.iss.error{border-color:var(--bad);background:light-dark(#fdecec,#2b1414)}.iss.warn{border-color:var(--warn);background:light-dark(#fdf6e3,#2a2310)}
+.iss.info{border-color:var(--mute);background:light-dark(#f1f3f2,#18211c)}.iss small{display:block;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.pri{background:var(--pcb);color:#fff;border-color:var(--pcb)}button:disabled{opacity:.5;cursor:not-allowed}
+pre{white-space:pre-wrap;font:12px/1.45 ui-monospace,Consolas,monospace;background:light-dark(#f1f4f2,#0a100d);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{min-height:34px;font-size:13px}.tabs button[aria-pressed=true]{background:var(--cu);color:#000;border-color:var(--cu)}
+.status{font-weight:700}.status.ok{color:var(--ok)}.status.no{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--mute);margin-top:8px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:var(--c)}
+.maintabs{margin-left:auto;display:flex;gap:6px;align-items:center}.maintabs button{background:transparent;color:#e9f7ef;border:1px solid #ffffff55;min-height:40px}
+.maintabs button[aria-selected=true]{background:#e9f7ef;color:var(--pcb);border-color:#e9f7ef}
+.maintabs .heart{border-color:#ffd0dd;color:#ffe3ea}
+/* ---- Papan Rangkai ---- */
+.papan{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;padding:12px max(1.5vw,10px);background:#f3f1ea;min-height:calc(100vh - 70px)}
+@media(max-width:1000px){.papan{grid-template-columns:minmax(0,1fr)}}
+.pr-main{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pr-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;color:#17243a}.pr-h{font:800 22px "Fredoka","Arial Rounded MT Bold",Arial,sans-serif}
+.pr-sub{font-weight:700;color:#4a5a52}.pr-bar .hint{font-size:12.5px;color:#6b6656;flex:1 1 320px}
+#stage{position:relative;height:calc(100vh - 150px);min-height:460px;border:3px solid #17243a;border-radius:14px;overflow:hidden;background:#f6f4ee}
+#v2d{position:absolute;inset:0}.pr-svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab}
+.pr-part{cursor:move}.pr-ref{font:800 13px "Fredoka",Arial,sans-serif;fill:#4a5a52}
+.pr-pin{fill:transparent;cursor:pointer}.pr-pin:hover{fill:#2f6fd655;stroke:#2f6fd6;stroke-width:2}.pr-pin.on{fill:#ff980066;stroke:#ff9800;stroke-width:3}
+.pr-wire{cursor:help}.pr-wire.bad path:nth-child(2){animation:prblink 1s infinite}@keyframes prblink{50%{opacity:.35}}
+.pr-zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.pr-zoom button,.pr-badge{font:800 18px "Fredoka",Arial,sans-serif;min-width:44px;min-height:44px;border:3px solid #17243a;border-radius:12px;background:#fff;color:#17243a;box-shadow:0 3px 0 #17243a;cursor:pointer;padding:0 12px}
+.pr-badge{position:absolute;left:12px;bottom:12px;font-size:15px;background:#fff6d6}.pr-badge.ok{background:#dff6e7}.pr-badge.err{background:#ffe1e1}
+.pr-tip{position:absolute;display:none;max-width:260px;background:#17243a;color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;pointer-events:none;z-index:5;white-space:pre-line}
+#v3info{position:absolute;left:12px;top:12px;max-width:520px;background:#17243ae6;color:#fff;border-radius:10px;padding:7px 12px;font-size:13.5px;pointer-events:none;z-index:4}#v3info:empty{display:none}
+.pr-side{display:flex;flex-direction:column;gap:12px}
+.pr-card{background:#fff;border:3px solid #17243a;border-radius:16px;padding:14px;box-shadow:0 4px 0 #17243a;color:#17243a}
+.pr-title{font:800 18px "Fredoka",Arial,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pr-chip{background:#bfe3ff;border:2px solid #17243a;border-radius:10px;padding:1px 8px;font-size:14px}
+.pr-desc{color:#3b5168;margin:8px 0}.pr-pins,.pr-net{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.pr-pins td,.pr-net td,.pr-net th{border-bottom:1px solid #e3e0d6;padding:4px 6px;text-align:left}.pr-pins tr.bad,.pr-net tr.bad{background:#ffe1e1}
+.pr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pr-actions button,.pr-tabs button{font:800 15px "Fredoka",Arial,sans-serif;border:3px solid #17243a;border-radius:12px;background:#fff;color:#17243a;box-shadow:0 3px 0 #17243a;min-height:42px;padding:0 12px;cursor:pointer}
+.pr-actions .pink{background:#ffc2d6}.pr-actions .yellow{background:#ffe27a}
+.pr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.pr-tabs button.on{background:#ffe27a}
+.pr-mux{display:block;margin-top:8px;font-size:13.5px}
+.pr-msg{border:2px solid #17243a;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:700;font-size:14px;background:#fff6d6}
+.pr-msg.error{background:#ffe1e1}.pr-msg.info{background:#eef3f8;font-weight:500}.pr-msg.tip{background:#e6f6ec;font-weight:500}.pr-msg small{display:block;font-weight:500;color:#5a5546;margin-top:2px}
+/* ---- modal dukungan (QRIS) ---- */
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-box{background:var(--card);color:var(--ink);border-radius:16px;max-width:460px;width:100%;padding:22px;position:relative;box-shadow:0 10px 40px #0007;max-height:92vh;overflow:auto}
+.modal-box h3{margin:0 0 8px;font-size:20px}.modal-x{position:absolute;right:10px;top:10px;min-height:36px;padding:0 10px;border-radius:10px}
+.qris-card{border:2px dashed var(--cu);border-radius:12px;padding:14px;text-align:center;margin:12px 0}
+.qris-card img{max-width:240px;width:100%;height:auto;border-radius:8px}
+.qris-id{margin:8px 0 2px;font-size:14px}.qris-card small{color:var(--mute);display:block}
+.modal-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.sitemap{font-size:12.5px;color:var(--mute);padding:4px max(3vw,14px) 20px;max-width:1500px;margin:0 auto}
+.sitemap a{color:var(--cu)}
+@media (prefers-reduced-motion:reduce){.pr-wire.bad path{animation:none}*{transition:none!important}}
+/* ---- mode aplikasi (desktop Tauri / PWA terpasang, layar lebar): isi jendela penuh, kolom bergulir sendiri ---- */
+@media (min-width:1100px) and (min-height:560px){
+html.appshell,html.appshell body{height:100%;overflow:hidden}
+html.appshell body{display:flex;flex-direction:column}
+html.appshell header{flex:none}
+html.appshell main#tab-cfg{flex:1 1 auto;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);padding-bottom:10px}
+html.appshell main#tab-cfg>section,html.appshell main#tab-cfg>aside{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-gutter:stable}
+html.appshell main#tab-cfg .card:last-child{margin-bottom:0}
+html.appshell #tab-papan{flex:1 1 auto;min-height:0;display:flex}
+html.appshell #tab-papan[hidden]{display:none!important}
+html.appshell .papan{flex:1;min-height:0;height:auto;grid-template-rows:minmax(0,1fr)}
+html.appshell .pr-main{min-height:0}
+html.appshell #stage{flex:1 1 auto;height:auto;min-height:300px}
+html.appshell .pr-side{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+html.appshell .sitemap{display:none}
+}
+</style>
+</head>
+<body>
+<header><div><h1>BudakAlit Configurator</h1><p>Pilih board → colok modul → pin dibagi otomatis, bentrok &amp; memori dicek → ekspor sumber build (tanpa Python).</p></div>
+  <nav class="maintabs" role="tablist">
+    <button data-tab="cfg" aria-selected="true">⚙ Konfigurasi</button>
+    <button data-tab="papan" aria-selected="false">🔌 Papan Rangkai</button>
+    <button class="heart" id="dukung" aria-selected="false">❤ Dukung</button>
+    <button class="heart" id="install" hidden>⬇ Pasang</button>
+  </nav></header>
+<main id="tab-cfg">
+  <section>
+    <div class="card"><h2>1. Board</h2><div class="boards" id="boards"></div></div>
+    <div class="card"><h2>Model &amp; fitur</h2>
+      <label class="tog">Model <select id="model"><option value="S">S (±700 KB)</option><option value="M">M (±1,1 MB)</option></select></label>
+      <div id="feats"></div>
+      <label class="tog">I2C <select id="i2chz"><option value="100000">100 kHz</option><option value="400000">400 kHz</option></select></label>
+    </div>
+  </section>
+  <section>
+    <div class="card"><h2>2. Modul &amp; sensor</h2><div class="mods" id="mods"></div></div>
+    <div class="card"><h2>3. Peta pin <span style="font-weight:400">(ubah manual, atau pasang kabel di tab Papan Rangkai)</span></h2>
+      <div class="header" id="header"></div><div class="legend" id="legend"></div>
+      <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Modul</th><th>Fungsi</th><th>Pin</th></tr></thead><tbody id="pins"></tbody></table></div>
+      <div class="btns" style="margin-top:10px"><button id="auto">Atur pin otomatis</button></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card"><h2>Memori (perkiraan)</h2><div id="mem"></div></div>
+    <div class="card"><h2>Pemeriksaan <span id="st" class="status"></span></h2><div id="issues"></div><div id="recs"></div></div>
+    <div class="card"><h2>4. Buat</h2>
+      <div class="btns"><button id="prev">Lihat berkas</button><button class="pri" id="write" disabled>Ekspor .zip</button></div>
+      <p id="whyoff" style="font-size:12.5px;color:var(--warn);font-weight:600;margin:6px 0 0">Centang minimal satu modul/sensor untuk mengekspor.</p>
+      <p style="font-size:12.5px;color:var(--mute);margin:8px 0 0">Ekspor mengunduh <code>budakalit_&lt;board&gt;_&lt;waktu&gt;.zip</code> berisi seluruh sumber build board ini (sketch, src, model, config, skrip build). Ekstrak, lalu build dengan arduino-cli / Arduino IDE / gcc di komputermu.</p>
+      <div class="tabs" id="tabs"></div><pre id="file" hidden></pre><p id="msg" style="font-size:13px;color:var(--mute)"></p>
+    </div>
+  </aside>
+</main>
+<section id="tab-papan" hidden>
+  <div class="papan">
+    <div class="pr-main">
+      <div class="pr-bar"><span class="pr-h">Papan Rangkai</span><span class="pr-sub" id="prboard"></span>
+        <span class="hint">Klik kaki modul → klik kaki board = kabel · seret komponen = pindah · seret papan = geser · roda = zoom · R = putar · Esc = batal</span></div>
+      <div id="stage"><div id="v2d"></div><div id="v3info"></div></div>
+    </div>
+    <aside id="prside" class="pr-side"></aside>
+  </div>
+</section>
+<p class="sitemap">BudakAlit — mesin AI "Tiny 2.1" + blok pemrograman realtime untuk MCU. Edisi komunitas. Sumber build lengkap tetap dibungkus di konfigurator; ekspor untuk mencobanya di perangkatmu. Lisensi: lihat LICENSE. · <a href="perintah.html" style="color:var(--cu)">Daftar perintah yang bisa dicoba →</a></p>
+
+<div id="qris" class="modal" hidden>
+  <div class="modal-box">
+    <button class="modal-x" id="qrisX" aria-label="Tutup">✕</button>
+    <h3 id="qrisHead">❤ Dukung pengembang BudakAlit</h3>
+    <p id="qrisMsg">BudakAlit gratis untuk dicoba dan dipelajari.</p>
+    <p>Kalau bermanfaat dan ingin membantu biaya riset (board uji, komponen, LCD, listrik, hosting), dukungan sekecil apa pun sangat berarti dan mempercepat fitur berikutnya.</p>
+    <div class="qris-card">
+      <img id="qrisImg" src="docs/gambar/qris-dukungan.png" alt="QRIS dukungan BudakAlit" onerror="this.hidden=true;document.getElementById('qrisNoimg').hidden=false">
+      <p id="qrisNoimg" hidden style="color:var(--mute)">QRIS tidak dapat dimuat. Penerima &amp; NMID di bawah tetap berlaku.</p>
+      <p class="qris-id">Penerima: <b>Kamonesan, Apps &amp; Embedde</b> (Kuningan)<br>NMID <b>ID1026641975259</b></p>
+      <small>Scan dari GoPay / OVO / DANA / ShopeePay / m-banking. Pastikan nama penerima sama persis sebelum membayar.</small>
+    </div>
+    <p style="font-size:13px;color:var(--mute)">Tidak bisa berdonasi? Bantu dengan memberi ⭐ di repo GitHub dan membagikannya ke guru/teman. Terima kasih!</p>
+    <div class="modal-act"><button id="qrisOk">Tutup</button><button class="pri" id="qrisGo" hidden>⬇ Lanjut ekspor .zip</button></div>
+  </div>
+</div>
+
+<script src="vendor/rangkai_art.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script src="app/art.js"></script>
+<script src="app/view2d.js"></script>
+<script src="app/gen_assets.js"></script>
+<script src="app/tinycfg.js"></script>
+<script src="app/exporter.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const COLORS = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#17becf", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#0f5b3f", "#d08a3b"];
+const clone = (o) => JSON.parse(JSON.stringify(o));
+let DB, cfg, last, files = {}, cur = "", view2 = null, v3status = "";
+const v3 = () => { $("v3info").textContent = v3status || ""; };
+function pinInfo(p, key) {
+  const b = DB.boards[cfg.board], owners = Object.entries(cfg.pins).filter(([, v]) => String(v) === String(p)).map(([k]) => k);
+  const bad = cfg._bad && cfg._bad[String(p)];
+  return plabel(cfg.board, p) + (b.notes[String(p)] ? " · " + b.notes[String(p)] : "") + " · " + (owners.length ? "dipakai " + owners.join(", ") : "bebas") +
+    ((b.adc || []).includes(p) ? " · ADC" : "") + (bad ? " · ⚠ " + bad : "") + (key ? " (kabel " + key + ")" : "");
+}
+const plabel = (b, p) => { if (p == null) return "-"; const B = DB.boards[b], i = B.pins.findIndex((x) => String(x) === String(p)); return i >= 0 ? B.labels[i] : String(p); };
+
+function renderBoards() {
+  $("boards").innerHTML = Object.entries(DB.boards).map(([k, b]) => `<button class="bd" data-b="${k}" aria-pressed="${k === cfg.board}"><b>${esc(b.name)}</b><small>${esc(b.mcu)} · Wi-Fi: ${esc(b.wifi)}</small></button>`).join("");
+}
+function renderFeats() {
+  $("feats").innerHTML = Object.entries(DB.features).map(([k, f]) => `<label class="tog"><input type="checkbox" data-f="${k}" ${cfg.features[k] ? "checked" : ""}> ${esc(f.name)} <small style="color:var(--mute)">${f.flash ? "±" + f.flash + " KB" : ""}</small></label>`).join("");
+  $("model").value = cfg.model; $("i2chz").value = String(cfg.i2c_hz || 100000);
+}
+function renderMods() {
+  const b = DB.boards[cfg.board];
+  $("mods").innerHTML = Object.entries(DB.modules).map(([k, m]) => {
+    const sup = k === "esp8266" ? (cfg.board === "stm32h562" ? "ok" : "no") : (b.support[k] || "ok");
+    const on = cfg.modules.includes(k);
+    return `<label class="mod ${on ? "on" : ""} ${sup === "no" && !on ? "dis" : ""}"><input type="checkbox" data-m="${k}" ${on ? "checked" : ""}><span><b>${esc(m.name)}</b>${sup === "exp" ? '<span class="tag">eksperimen</span>' : sup === "no" ? '<span class="tag no">tidak didukung</span>' : ""}<small>${esc(m.desc || (m.addr ? "I2C 0x" + m.addr[0].toString(16) : ""))}</small></span></label>`;
+  }).join("");
+}
+function muxRows() {
+  if (!cfg.modules.includes("tca9548a")) return "";
+  return Object.entries(cfg.mux || {}).map(([m, c]) => `<tr><td>${esc(DB.modules[m].name)}</td><td>kanal TCA9548A</td><td><select data-mux="${esc(m)}">` +
+    [-1, 0, 1, 2, 3, 4, 5, 6, 7].map((v) => `<option value="${v}" ${v === c ? "selected" : ""}>${v < 0 ? "bus langsung" : "SD" + v + "/SC" + v + " (kanal " + v + ")"}</option>`).join("") + "</select></td></tr>").join("");
+}
+function render(r) {
+  last = r; cfg = r.cfg;
+  const b = DB.boards[cfg.board];
+  const owners = {}, mods = [...new Set(Object.keys(cfg.pins).map((k) => k.split(".")[0]))];
+  const col = (m) => COLORS[mods.indexOf(m) % COLORS.length];
+  for (const [k, p] of Object.entries(cfg.pins)) if (p != null) (owners[String(p)] ||= []).push(k);
+  $("header").innerHTML = b.pins.map((p) => { const o = owners[String(p)]; const t = o ? o.join(", ") : (b.notes[String(p)] || "bebas");
+    return `<span class="pin ${o ? "used" : ""} ${o && o.length > 1 ? "bad" : ""}" title="${esc(t)}" style="${o ? "background:" + col(o[0].split(".")[0]) : ""}">${esc(plabel(cfg.board, p))}</span>`; }).join("");
+  $("legend").innerHTML = mods.map((m) => `<span style="--c:${col(m)}">${esc(m === "i2c" ? "Bus I2C" : DB.modules[m].name)}</span>`).join("");
+  $("pins").innerHTML = (Object.entries(cfg.pins).sort().map(([k, p]) => { const [m, role] = k.split(".");
+    const opts = ['<option value="">— (3V3 / tidak dipakai)</option>'].concat(b.pins.map((q) => `<option value="${esc(q)}" ${String(q) === String(p) ? "selected" : ""}>${esc(plabel(cfg.board, q))}${b.notes[String(q)] ? " · " + esc(b.notes[String(q)]) : ""}</option>`));
+    return `<tr><td>${esc(m === "i2c" ? "Bus I2C" : DB.modules[m].name)}</td><td>${esc(role)}</td><td><select data-k="${esc(k)}">${opts.join("")}</select></td></tr>`; }).join("") + muxRows()) || '<tr><td colspan="3" style="color:var(--mute)">Belum ada modul yang butuh pin.</td></tr>';
+  $("mem").innerHTML = ["flash", "ram"].map((k) => { const x = r.budget[k], pc = Math.min(100, 100 * x.used / x.cap);
+    const c = x.used > x.cap ? "var(--bad)" : pc > 85 ? "var(--warn)" : "var(--ok)";
+    return `<div><b>${k === "flash" ? "Flash aplikasi" : "RAM"}</b> ${x.used.toLocaleString("id")} / ${x.cap.toLocaleString("id")} KB<div class="bar"><i style="width:${pc}%;background:${c}"></i></div><small style="color:var(--mute)">${esc(x.items.map((i) => i[0] + " " + i[1]).join(" · "))}${x.note ? "<br>" + esc(x.note) : ""}</small></div>`; }).join("<br>");
+  $("st").textContent = r.ok ? "✓ siap dibuat" : "✗ ada error"; $("st").className = "status " + (r.ok ? "ok" : "no");
+  $("issues").innerHTML = r.issues.map((i) => `<div class="iss ${i.level}">${esc(i.msg)}${i.fix ? `<small>${esc(i.fix)}</small>` : ""}</div>`).join("") || '<div class="iss info">Tidak ada bentrok.</div>';
+  $("recs").innerHTML = r.recs.length ? "<h2 style='margin-top:12px'>Saran</h2>" + r.recs.map((x) => `<div class="iss info">${esc(x)}</div>`).join("") : "";
+  const why = exportBlock(r);
+  $("write").disabled = !!why; $("whyoff").textContent = why; $("whyoff").hidden = !why;
+  renderMods();
+  if (view2 && !$("tab-papan").hidden) view2.render(DB, cfg, r);
+  $("prboard").textContent = DB.boards[cfg.board].name;
+}
+let busy;
+function refresh() {
+  clearTimeout(busy);
+  busy = setTimeout(() => { try { render(TinyCfg.check(clone(cfg))); } catch (e) { $("msg").textContent = "Galat: " + e.message; console.error(e); } }, 50);
+}
+function pickBoard(k) {
+  const keepMods = cfg ? cfg.modules : [];
+  cfg = TinyCfg.default_cfg(k);
+  cfg.modules = keepMods; renderBoards(); renderFeats(); refresh();
+}
+window.__test = (b, m) => { pickBoard(b); cfg.modules = m; refresh(); };   // dipakai tes otomatis
+document.addEventListener("click", (e) => { const b = e.target.closest(".bd"); if (b) pickBoard(b.dataset.b); });
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.dataset.m) { cfg.modules = t.checked ? [...cfg.modules, t.dataset.m] : cfg.modules.filter((m) => m !== t.dataset.m); refresh(); }
+  else if (t.dataset.f) { cfg.features[t.dataset.f] = t.checked; refresh(); }
+  else if (t.dataset.mux) { (cfg.mux ||= {})[t.dataset.mux] = +t.value; refresh(); }
+  else if (t.dataset.k) { cfg.pins[t.dataset.k] = t.value === "" ? null : (DB.boards[cfg.board].fmt === "stm" ? t.value : +t.value); refresh(); }
+  else if (t.id === "model") { cfg.model = t.value; refresh(); }
+  else if (t.id === "i2chz") { cfg.i2c_hz = +t.value; refresh(); }
+});
+$("auto").onclick = () => { cfg = TinyCfg.auto_assign(cfg, true); refresh(); };
+function gen() {
+  try { files = TinyCfg.generate(clone(cfg)).files; } catch (e) { $("msg").textContent = "Galat: " + e.message; return; }
+  cur = cur in files ? cur : Object.keys(files)[0];
+  $("tabs").innerHTML = Object.keys(files).map((f) => `<button data-t="${esc(f)}" aria-pressed="${f === cur}">${esc(f.split("/").slice(-2).join("/"))}</button>`).join("");
+  $("file").hidden = false; $("file").textContent = files[cur];
+  $("msg").textContent = "Pratinjau berkas config/skrip. Klik Ekspor .zip untuk sumber lengkap.";
+}
+$("tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; cur = b.dataset.t; $("file").textContent = files[cur]; [...$("tabs").children].forEach((x) => x.setAttribute("aria-pressed", x === b)); };
+$("prev").onclick = gen;
+// syarat ekspor: tidak ada error, ≥1 modul/sensor, ≥1 fitur (selain nama pembuat)
+function exportBlock(r) {
+  const c = (r && r.cfg) || cfg;
+  if (!c) return "Memuat…";
+  if (r && !r.ok) return "Perbaiki error di Pemeriksaan dulu.";
+  if (!c.modules.length) return "Centang minimal satu modul/sensor untuk mengekspor.";
+  const anyFeat = Object.keys(DB.features).some((k) => !DB.features[k].inverse && c.features[k]);
+  if (!anyFeat) return "Centang minimal satu fitur di Model & fitur untuk mengekspor.";
+  return "";
+}
+window.__exportBlock = () => exportBlock(last);
+// ekspor bawaan (web/PWA): unduh zip. Aplikasi desktop menggantinya lewat window.__exportImpl (dialog Simpan).
+async function exportWeb() {
+  $("write").disabled = true; $("msg").textContent = "Mengekspor... (buka paket sumber + bungkus zip)";
+  try {
+    const r = await Exporter.buildZip(clone(cfg));
+    $("msg").textContent = "✅ Selesai: " + r.name + ".zip (" + r.mb + " MB, " + r.files + " berkas) terunduh. Ekstrak lalu build.bat / sh build.sh / buka di Arduino IDE.";
+  } catch (e) { $("msg").textContent = "Gagal ekspor: " + e.message; console.error(e); }
+  $("write").disabled = !!exportBlock(last);
+}
+window.__exportImpl = exportWeb;
+$("write").onclick = () => { if (exportBlock(last)) return; openQris(true); };
+// modal dukungan
+function openQris(forExport) {
+  $("qrisHead").textContent = forExport ? "❤ Sebelum mengekspor…" : "❤ Dukung pengembang BudakAlit";
+  $("qrisMsg").textContent = forExport ? "Ekspor sumber BudakAlit gratis. Kalau bermanfaat, dukung pengembang lewat QRIS di bawah — atau langsung lanjut ekspor."
+                                       : "BudakAlit gratis untuk dicoba dan dipelajari.";
+  $("qrisGo").hidden = !forExport; $("qrisOk").textContent = forExport ? "Batal" : "Tutup";
+  $("qris").hidden = false;
+}
+function closeQris() { $("qris").hidden = true; }
+$("dukung").onclick = () => openQris(false);
+$("qrisX").onclick = closeQris; $("qrisOk").onclick = closeQris;
+$("qrisGo").onclick = async () => { closeQris(); await (window.__exportImpl || exportWeb)(); };
+$("qris").addEventListener("click", (e) => { if (e.target.id === "qris") closeQris(); });
+
+(function init() {
+  DB = TinyCfg.db(); cfg = null;
+  window.__getCfg = function () { return cfg; };   // dipakai lapisan desktop (Tauri)
+  const vapi = {
+    label: (p) => plabel(cfg.board, p),
+    assign: (k, p) => { cfg.pins[k] = p; refresh(); },
+    setMux: (m, c) => { (cfg.mux ||= {})[m] = c; refresh(); },
+    remove: (m) => { cfg.modules = cfg.modules.filter((x) => x !== m); refresh(); },
+    auto: () => { cfg = TinyCfg.auto_assign(cfg, true); refresh(); },
+    info: (p, k) => pinInfo(p, k),
+    status: (t) => { v3status = t; v3(); },
+  };
+  if (window.PapanRangkai) view2 = window.__view2 = PapanRangkai($("v2d"), $("prside"), vapi);
+  document.querySelectorAll(".maintabs button[data-tab]").forEach((b) => b.onclick = () => {
+    const t = b.dataset.tab;
+    document.querySelectorAll(".maintabs button[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
+    $("tab-cfg").hidden = t !== "cfg"; $("tab-papan").hidden = t !== "papan";
+    if (t === "papan" && view2 && last) { view2.render(DB, cfg, last); view2.fit(); }
+  });
+  pickBoard("esp32s3");
+})();
+}
+</script>
+<script>
+/* PWA: daftarkan service worker + tombol Pasang */
+if ("serviceWorker" in navigator) {
+  if (window.__TAURI__) {   // aplikasi desktop: service worker tidak dipakai
+    navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+    if (window.caches) caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch(() => {});
+  } else addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("SW gagal:", e)));
+}
+let deferredPrompt = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; const b = document.getElementById("install"); if (b) b.hidden = false; });
+addEventListener("DOMContentLoaded", () => { const b = document.getElementById("install"); if (!b) return; b.onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; b.hidden = true; }; });
+addEventListener("appinstalled", () => { const b = document.getElementById("install"); if (b) b.hidden = true; });
+</script>
+<script src="app/desktop.js"></script>
+</body>
+</html>

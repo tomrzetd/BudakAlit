@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perintah BudakAlit — yang bisa kamu coba</title>
+<meta name="description" content="Daftar perintah BudakAlit yang bisa dicoba: matematika, fisika, kimia, biologi, Al-Qur'an, waktu, Wi-Fi, I/O, dan obrolan model. Cari & salin.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5b3f">
+<link rel="icon" href="app/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0b120f);--card:light-dark(#fff,#141f1a);--ink:light-dark(#13201a,#e3eee8);--mute:light-dark(#5a6b62,#93a89c);--line:light-dark(#dce3dd,#22322a);--pcb:#0f5b3f;--cu:#d08a3b;--ok:#1f9d63;--warn:#d9a21b;--codebg:light-dark(#f0f4f1,#0a100d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--cu)}
+header{position:sticky;top:0;z-index:10;background:var(--pcb);color:#e9f7ef;padding:14px max(4vw,16px);box-shadow:0 2px 12px #0003}
+.htop{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:700}
+header p{margin:0;font-size:13px;opacity:.85;flex:1 1 260px}
+header .back{color:#e9f7ef;text-decoration:none;border:1px solid #ffffff55;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+#q{flex:1 1 260px;min-height:40px;border-radius:10px;border:1px solid #ffffff44;background:#ffffff1a;color:#fff;padding:0 12px;font:inherit}
+#q::placeholder{color:#e9f7efaa}
+#count{font-size:13px;opacity:.85}
+.pills{display:flex;gap:6px;flex-wrap:wrap;padding:10px max(4vw,16px);position:sticky;top:112px;z-index:9;background:var(--bg)}
+.pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+.pill.on{background:var(--pcb);color:#fff;border-color:var(--pcb)}
+main{max-width:1100px;margin:0 auto;padding:4px max(4vw,16px) 60px}
+.cat{margin:22px 0 8px;font-size:14px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+.cat::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.cmd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;position:relative;transition:transform .08s,border-color .08s}
+.cmd:hover{border-color:var(--cu);transform:translateY(-1px)}
+.cmd:active{transform:translateY(0)}
+.q{font:13.5px ui-monospace,Consolas,monospace;color:var(--ink);word-break:break-word}
+.a{font-size:13px;color:var(--mute);margin-top:5px}
+.a b{color:var(--ink);font-weight:600}
+.tag{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 7px;letter-spacing:.02em}
+.tag.pasti{background:light-dark(#e3f6ec,#10261c);color:var(--ok)}
+.tag.model{background:light-dark(#fdf3dd,#2a2310);color:var(--warn)}
+.tag.cli{background:light-dark(#eef1f0,#18211c);color:var(--mute)}
+.cmd .copy{position:absolute;bottom:9px;right:10px;font-size:11px;color:var(--mute);opacity:0;transition:opacity .1s}
+.cmd:hover .copy{opacity:.8}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cu);border-radius:10px;padding:10px 12px;margin:14px 0;font-size:13.5px;color:var(--mute)}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--pcb);color:#fff;padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+mark{background:var(--cu);color:#000;border-radius:3px;padding:0 1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="htop">
+    <h1>⌨️ Perintah BudakAlit</h1>
+    <p>Ketik di <b>Serial Monitor</b> (115200), tab <b>Ngobrol</b> di halaman web Tiny, atau aplikasi desktop. Klik perintah untuk menyalin.</p>
+    <a class="back" href="./">← Konfigurator</a>
+  </div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Cari perintah… (mis. mr, yasin, servo, kabisat)" autocomplete="off">
+    <span id="count"></span>
+  </div>
+</header>
+<div class="pills" id="pills"></div>
+<main>
+  <div class="note">🟢 <b>PASTI</b> = dihitung kode (0 token model, selalu tepat). 🟡 <b>model</b> = dijawab model mungil (bisa keliru — justru bagus untuk belajar batas AI kecil). Abu-abu = perintah CLI.</div>
+  <div id="list"></div>
+</main>
+<div id="toast">Disalin ✓</div>
+<script>
+const CMDS = [
+  // ---- CLI
+  {c:"CLI",q:"/help",a:"daftar semua perintah",t:"cli"},
+  {c:"CLI",q:"/about",a:"versi, pembuat, MCU + model, skill",t:"cli"},
+  {c:"CLI",q:"/info",a:'info model & hardware ("D=128 L=4 … vocab 768 token")',t:"cli"},
+  {c:"CLI",q:"/bench",a:"kecepatan model (token/detik)",t:"cli"},
+  {c:"CLI",q:"/stats on",a:"tampilkan jalur & kecepatan tiap jawaban",t:"cli"},
+  {c:"CLI",q:"/temp 0",a:"kreativitas model (0 = jawaban selalu sama)",t:"cli"},
+  {c:"CLI",q:"/ask <teks>",a:"paksa langsung ke model (lewati jalur pasti)",t:"cli"},
+  {c:"CLI",q:"/viz on",a:'jejak "pikiran" model: 3 kandidat token teratas + peluang',t:"cli"},
+  {c:"CLI",q:"/history",a:"riwayat; /clear untuk hapus",t:"cli"},
+  // ---- Matematika
+  {c:"Matematika",q:"12*(3+4)",a:"<b>84</b>",t:"pasti"},
+  {c:"Matematika",q:"berapa 8 tambah 11?",a:"8 + 11 = <b>19</b>",t:"pasti"},
+  {c:"Matematika",q:"15% dari 80",a:"<b>12</b>",t:"pasti"},
+  {c:"Matematika",q:"2^10",a:"<b>1024</b>",t:"pasti"},
+  {c:"Matematika",q:"sqrt(144)+2^3",a:"<b>20</b>",t:"pasti"},
+  {c:"Matematika",q:"5!",a:"<b>120</b>",t:"pasti"},
+  {c:"Matematika",q:"sin(30)",a:"<b>0.5</b> (bawaan derajat)",t:"pasti"},
+  {c:"Matematika",q:"log(1000)",a:"<b>3</b>",t:"pasti"},
+  {c:"Matematika",q:"2x+3=11",a:"x = <b>4</b>",t:"pasti"},
+  {c:"Matematika",q:"x^2-5x+6=0",a:"x = <b>2</b> atau x = <b>3</b>",t:"pasti"},
+  {c:"Matematika",q:"x = sin(90)",a:"x = 1 (variabel disimpan sampai board mati)",t:"pasti"},
+  {c:"Matematika",q:"mode radian",a:"ganti satuan sudut; mode derajat untuk kembali",t:"pasti"},
+  // ---- Fisika
+  {c:"Fisika",q:"jika m=2 a=4 berapa F",a:"F = m*a = <b>8 N</b>",t:"pasti"},
+  {c:"Fisika",q:"F = 20 a = 4 hitung m",a:"m = F/a = <b>5 kg</b>",t:"pasti"},
+  {c:"Fisika",q:"V=12 R=4 berapa I",a:"I = V/R = <b>3 A</b>",t:"pasti"},
+  {c:"Fisika",q:"V=220 I=2 berapa P",a:"P = V*I = <b>440 W</b>",t:"pasti"},
+  {c:"Fisika",q:"m=2 v=3 berapa Ek",a:"Ek = ½mv² = <b>9 J</b>",t:"pasti"},
+  {c:"Fisika",q:"m=2 c=4200 dT=10 berapa Q",a:"Q = m*c*ΔT = <b>84000 J</b>",t:"pasti"},
+  {c:"Fisika",q:"f=50 lambda=2 berapa v",a:"v = λf = <b>100 m/s</b>",t:"pasti"},
+  {c:"Fisika",q:"rho=1000 V=0.002 berapa FA",a:"FA = ρgV = <b>20 N</b>",t:"pasti"},
+  // ---- Kimia
+  {c:"Kimia",q:"berapa Mr H2SO4?",a:"Mr H2SO4 = <b>98.072</b> (huruf besar/kecil penting)",t:"pasti"},
+  {c:"Kimia",q:"massa molar glukosa",a:"Mr C6H12O6 = <b>180.156</b>",t:"pasti"},
+  {c:"Kimia",q:"berapa mol dalam 18 gram air",a:"n = m/M = <b>0.999 mol</b>",t:"pasti"},
+  {c:"Kimia",q:"berapa nomor atom emas",a:"emas (Au): <b>Z=79</b>, Ar~196.97",t:"pasti"},
+  {c:"Kimia",q:"apa rumus kimia cuka?",a:"cuka = <b>CH3COOH</b>",t:"pasti"},
+  {c:"Kimia",q:"setarakan H2 + O2 -> H2O",a:"<b>2H2 + O2 → 2H2O</b>",t:"pasti"},
+  {c:"Kimia",q:"setarakan C3H8 + O2 -> CO2 + H2O",a:"<b>C3H8 + 5O2 → 3CO2 + 4H2O</b>",t:"pasti"},
+  {c:"Kimia",q:"/chem ph H+ 0.001",a:"pH = <b>3.000</b>",t:"pasti"},
+  // ---- Biologi
+  {c:"Biologi",q:"silangkan Aa x Aa",a:"Fenotipe A_ : aa = <b>3 : 1</b>; genotipe 1:2:1",t:"pasti"},
+  {c:"Biologi",q:"silangkan AaBb x AaBb",a:"Fenotipe <b>9 : 3 : 3 : 1</b>",t:"pasti"},
+  {c:"Biologi",q:"komplemen ATGCCA",a:"Komplemen DNA: <b>TACGGT</b>",t:"pasti"},
+  {c:"Biologi",q:"transkripsi TACGGA",a:"mRNA: <b>AUGCCU</b>",t:"pasti"},
+  {c:"Biologi",q:"translasi AUG UUU GGC UGA",a:"<b>Met-Phe-Gly-Stop</b>",t:"pasti"},
+  {c:"Biologi",q:"hardy weinberg aa 0.16",a:"p=0.6, q=0.4; AA 0.36, Aa 0.48, aa 0.16",t:"pasti"},
+  {c:"Biologi",q:"perbesaran okuler 10 objektif 40",a:"<b>400x</b>",t:"pasti"},
+  {c:"Biologi",q:"apa itu fotosintesis?",a:"definisi dari kamus 117 istilah IPA",t:"pasti"},
+  // ---- Identitas
+  {c:"Identitas",q:"siapa kamu?",a:"Aku BudakAlit, Transformer mini di MCU…",t:"pasti"},
+  {c:"Identitas",q:"siapa yang membuatmu?",a:"menyebut pembuat (watermark firmware)",t:"pasti"},
+  {c:"Identitas",q:"versi model",a:"model TNY3 D128 L4 (~688K parameter), skill…",t:"pasti"},
+  // ---- Al-Qur'an
+  {c:"Al-Qur'an",q:"yasin ayat 9",a:"QS Yasin 36:9 — Arab + terjemahan (teks tersimpan utuh)",t:"pasti"},
+  {c:"Al-Qur'an",q:"qs 2:255",a:"Al-Baqarah 255 (Ayat Kursi)",t:"pasti"},
+  {c:"Al-Qur'an",q:"surat al ikhlas",a:"info surah + contoh ayat",t:"pasti"},
+  {c:"Al-Qur'an",q:"arti al mulk 2",a:"terjemahan saja",t:"pasti"},
+  {c:"Al-Qur'an",q:"ayat tentang hujan",a:"kutipan terjemahan ayat terkait air & cuaca",t:"pasti"},
+  {c:"Al-Qur'an",q:"/quran",a:"daftar 12 surah yang tersimpan",t:"cli"},
+  // ---- Waktu
+  {c:"Waktu",q:"jam berapa sekarang",a:"pukul … WIB, hari, tanggal",t:"pasti"},
+  {c:"Waktu",q:"hari apa tanggal 17 agustus 1945",a:"<b>Jumat</b>",t:"pasti"},
+  {c:"Waktu",q:"apakah 2028 tahun kabisat",a:"<b>ya</b> — habis dibagi 4…",t:"pasti"},
+  {c:"Waktu",q:"umur saya kalau lahir 3 mei 2010",a:"… tahun … bulan … hari",t:"pasti"},
+  {c:"Waktu",q:"berapa hari menuju tahun baru",a:"selisih hari dari sekarang",t:"pasti"},
+  // ---- Wi-Fi
+  {c:"Wi-Fi",q:"/wifi scan",a:"daftar Wi-Fi 2,4 GHz bernomor",t:"cli"},
+  {c:"Wi-Fi",q:"/wifi #3 sandi123",a:"sambung ke nomor 3 hasil scan",t:"cli"},
+  {c:"Wi-Fi",q:'/wifi "WiFi Sekolah" sandi123',a:"nama berspasi pakai tanda kutip",t:"cli"},
+  {c:"Wi-Fi",q:"/wifi mode ap",a:"Tiny jadi titik akses mandiri (maks 2 perangkat)",t:"cli"},
+  // ---- Tiny Pet
+  {c:"Tiny Pet",q:"/pet",a:"status: kenyang, senang, energi, level, XP",t:"cli"},
+  {c:"Tiny Pet",q:"/pet kuis",a:"kuis lambang unsur / perkalian; jawab /pet jawab Fe",t:"cli"},
+  {c:"Tiny Pet",q:"/pet main",a:"ajak main (juga: makan, mandi, tidur)",t:"cli"},
+  // ---- I/O & Sensor
+  {c:"I/O & Sensor",q:"nyalakan pin 4",a:"[pin 4 on] GPIO4 = HIGH",t:"pasti"},
+  {c:"I/O & Sensor",q:"baca pin 5",a:"[read 5] GPIO5 = 0/1",t:"pasti"},
+  {c:"I/O & Sensor",q:"pwm pin 3 40%",a:"PWM GPIO3 = 40% @ 1000 Hz",t:"pasti"},
+  {c:"I/O & Sensor",q:"servo pin 9 ke 90 derajat",a:"Servo GPIO9 = 90°",t:"pasti"},
+  {c:"I/O & Sensor",q:"lampu rgb warna biru",a:"LED RGB (WS2812) = biru",t:"pasti"},
+  {c:"I/O & Sensor",q:"berapa suhu chip?",a:"Suhu chip = … °C",t:"pasti"},
+  {c:"I/O & Sensor",q:"/i2c",a:"pindai sensor I2C (BME280, VL53L0X, …)",t:"cli"},
+  {c:"I/O & Sensor",q:"/i2c baca",a:"baca semua sensor yang dikenal",t:"cli"},
+  // ---- Umum (model)
+  {c:"Umum (model)",q:"apa ibu kota prancis?",a:"Ibu kota Prancis adalah Paris.",t:"model"},
+  {c:"Umum (model)",q:"siapa presiden pertama indonesia?",a:"Ir. Soekarno.",t:"model"},
+  {c:"Umum (model)",q:"apa bahasa inggrisnya kucing?",a:"Kucing: cat.",t:"model"},
+  {c:"Umum (model)",q:"does mongolia have a sea coast?",a:"No, Mongolia is landlocked.",t:"model"},
+  {c:"Umum (model)",q:"what is the capital of narnoland?",a:'"I do not know a country called Narnoland." (jujur: tidak tahu)',t:"model"},
+  {c:"Umum (model)",q:"apakah jakarta ibu kota jepang?",a:"kadang model keliru → bahan diskusi batas AI kecil",t:"model"},
+];
+const CATS = ["Semua", ...[...new Set(CMDS.map(c => c.c))]];
+let active = "Semua", query = "";
+const el = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function hl(s) { if (!query) return s; const i = s.toLowerCase().indexOf(query); if (i < 0) return s; return esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + query.length)) + "</mark>" + esc(s.slice(i + query.length)); }
+
+el("pills").innerHTML = CATS.map((c) => `<button class="pill ${c === "Semua" ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+function render() {
+  const rows = CMDS.filter((c) => (active === "Semua" || c.c === active) && (!query || c.q.toLowerCase().includes(query) || c.a.toLowerCase().includes(query)));
+  el("count").textContent = rows.length + " perintah";
+  if (!rows.length) { el("list").innerHTML = '<div class="empty">Tidak ada yang cocok. Coba kata lain.</div>'; return; }
+  const cats = [...new Set(rows.map((r) => r.c))];
+  el("list").innerHTML = cats.map((cat) => {
+    const items = rows.filter((r) => r.c === cat).map((r) =>
+      `<div class="cmd" data-q="${esc(r.q)}"><span class="tag ${r.t}">${r.t === "pasti" ? "🟢 PASTI" : r.t === "model" ? "🟡 model" : "CLI"}</span>` +
+      `<div class="q">${hl(r.q)}</div><div class="a">${/[<]b[>]/.test(r.a) ? r.a : hl(r.a)}</div><span class="copy">klik untuk salin</span></div>`).join("");
+    return `<div class="cat">${esc(cat)}</div><div class="grid">${items}</div>`;
+  }).join("");
+}
+el("pills").addEventListener("click", (e) => { const b = e.target.closest(".pill"); if (!b) return; active = b.dataset.c; [...el("pills").children].forEach((x) => x.classList.toggle("on", x === b)); render(); });
+el("q").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); render(); });
+let tmr;
+el("list").addEventListener("click", (e) => {
+  const c = e.target.closest(".cmd"); if (!c) return;
+  const q = c.dataset.q;
+  (navigator.clipboard ? navigator.clipboard.writeText(q) : Promise.reject()).then(show).catch(() => { const t = document.createElement("textarea"); t.value = q; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); show(); } catch (_) {} t.remove(); });
+});
+function show() { const t = el("toast"); t.classList.add("show"); clearTimeout(tmr); tmr = setTimeout(() => t.classList.remove("show"), 1300); }
+render();
+</script>
+</body>
+</html>

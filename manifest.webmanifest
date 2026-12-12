@@ -1,0 +1,17 @@
+{
+  "name": "BudakAlit Configurator",
+  "short_name": "BudakAlit",
+  "description": "Konfigurator BudakAlit — LLM mungil + blok pemrograman realtime untuk mikrokontroler. Atur board, cek pin, ekspor sumber build. Luring.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f5b3f",
+  "theme_color": "#0f5b3f",
+  "icons": [
+    { "src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "app/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

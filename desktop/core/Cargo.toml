@@ -1,0 +1,18 @@
+[package]
+name = "budakalit_core"
+version = "0.1.0"
+edition = "2021"
+description = "Deteksi build/flash tools + build + flash firmware BudakAlit (tanpa dependensi, dipakai app Tauri & CLI uji)"
+
+[lib]
+name = "budakalit_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "btools"
+path = "src/bin/btools.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true

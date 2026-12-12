@@ -1,0 +1,9 @@
+# hasil ekspor pengguna / berkas sementara
+*.zip
+ekspor/
+.DS_Store
+Thumbs.db
+__pycache__/
+
+# local tooling
+tools/

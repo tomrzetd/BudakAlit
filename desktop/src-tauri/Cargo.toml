@@ -1,0 +1,19 @@
+[package]
+name = "budakalit-desktop"
+version = "0.1.0"
+edition = "2021"
+description = "BudakAlit Configurator (desktop) - deteksi tools, build & flash firmware"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+budakalit_core = { path = "../core" }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true

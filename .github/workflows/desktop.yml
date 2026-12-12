@@ -1,0 +1,88 @@
+name: Desktop build
+
+# Builds the Tauri desktop app for Windows and Linux (x86_64).
+# Tag push (vX.Y.Z): build and publish a GitHub Release.
+# Manual run: build and upload workflow artifacts only.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows-x86_64
+          - os: ubuntu-22.04
+            label: linux-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare frontend
+        shell: bash
+        run: |
+          mkdir -p desktop/frontend
+          cp -r index.html perintah.html manifest.webmanifest sw.js app vendor core docs desktop/frontend/
+
+      - name: Set version from tag
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node -e "const fs=require('fs');const f='desktop/src-tauri/tauri.conf.json';const j=JSON.parse(fs.readFileSync(f));j.version='$V';fs.writeFileSync(f,JSON.stringify(j,null,2))"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf build-essential curl wget file libssl-dev libgtk-3-dev libayatana-appindicator3-dev
+
+      - name: Build and release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: ${{ github.ref_type == 'tag' && format('BudakAlit {0}', github.ref_name) || '' }}
+          releaseBody: |
+            BudakAlit Configurator for Windows and Linux (x86_64).
+            - Windows: installer (`*_x64-setup.exe`) or portable executable (`BudakAlit-Configurator-portable-x86_64.exe`).
+            - Linux: `.AppImage` (portable) or `.deb`.
+          releaseDraft: false
+          prerelease: false
+
+      - name: Package portable executable
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: cp "desktop/src-tauri/target/release/budakalit-desktop.exe" "BudakAlit-Configurator-portable-x86_64.exe"
+
+      - name: Upload portable executable to release
+        if: matrix.os == 'windows-latest' && github.ref_type == 'tag'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" "BudakAlit-Configurator-portable-x86_64.exe" --clobber
+
+      - name: Upload artifacts
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: budakalit-desktop-${{ matrix.label }}
+          path: |
+            desktop/src-tauri/target/release/bundle/**/*
+            BudakAlit-Configurator-portable-x86_64.exe
+          if-no-files-found: warn

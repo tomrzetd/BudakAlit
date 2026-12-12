@@ -1,0 +1,12 @@
+{
+  "name": "budakalit-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pembungkus desktop (Tauri) untuk BudakAlit Configurator",
+  "scripts": {
+    "frontend": "node -e \"const fs=require('fs');fs.mkdirSync('frontend',{recursive:true});for(const d of ['index.html','perintah.html','manifest.webmanifest','sw.js','app','vendor','core','docs'])fs.cpSync('../'+d,'frontend/'+d,{recursive:true});console.log('frontend siap')\"",
+    "dev": "npm run frontend && cargo tauri dev",
+    "build": "npm run frontend && cargo tauri build",
+    "icon": "cargo tauri icon frontend/app/icon-512.png"
+  }
+}
