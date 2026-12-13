@@ -1,11 +1,11 @@
 # BudakAlit Configurator — desktop (Tauri v2)
 
-Aplikasi desktop untuk konfigurator web yang sama, dengan tambahan: deteksi build/flash tools di komputer, build firmware, dan flash ke papan.
+Aplikasi desktop untuk konfigurator web yang sama, dengan tambahan: deteksi build/flash tools di komputer, build firmware, flash ke papan, dan terminal serial (baud, DTR/RTS, reset papan, tampilan HEX, cap waktu, saring, simpan log).
 
 | Folder | Isi |
 |---|---|
 | `core/` | Library Rust tanpa dependensi: deteksi tools, build (`arduino-cli` / `make`), flash. CLI uji: `cargo run --bin btools detect` |
-| `src-tauri/` | Aplikasi Tauri v2 (perintah IPC di atas `core`) |
+| `src-tauri/` | Aplikasi Tauri v2 (perintah IPC di atas `core`, terminal serial via crate `serialport`) |
 | `frontend/` | Disalin dari root repo saat build; tidak di-commit |
 
 ## Rilis

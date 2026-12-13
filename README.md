@@ -14,7 +14,7 @@ Tiga cara memakai, dari satu konfigurator yang sama:
 
 - 🌐 **Web** — buka langsung di browser: **[tomrzetd.github.io/BudakAlit](https://tomrzetd.github.io/BudakAlit/)**
 - 📲 **Pasang sebagai aplikasi (PWA)** — buka tautan di atas di Chrome/Edge, klik ikon **Install** / tombol **⬇ Pasang**. Jalan **luring**.
-- 🖥️ **Aplikasi desktop (Windows / Linux)** — unduh dari **[Releases terbaru](https://github.com/tomrzetd/BudakAlit/releases/latest)** (installer atau versi portable). Versi desktop bisa **mendeteksi build/flash tools di komputermu lalu build & flash firmware** langsung (tidak bisa dilakukan versi web).
+- 🖥️ **Aplikasi desktop (Windows / Linux)** — unduh dari **[Releases terbaru](https://github.com/tomrzetd/BudakAlit/releases/latest)** (installer atau versi portable). Versi desktop bisa **mendeteksi build/flash tools di komputermu lalu build & flash firmware** langsung, lengkap dengan **terminal serial** untuk memantau dan mengobrol dengan papan (tidak bisa dilakukan versi web).
 
 ### Alur konfigurator
 
