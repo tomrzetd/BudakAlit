@@ -10,6 +10,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "BudakAlit Configurator",
         "width": 1400,
         "height": 900,

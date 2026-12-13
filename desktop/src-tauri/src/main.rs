@@ -236,19 +236,18 @@ fn clear_cache() -> Result<String, String> {
     Ok(format!("{} folder kerja dibersihkan (~{:.1} MB)", n, bytes as f64 / 1e6))
 }
 
-/// Saat versi aplikasi berubah, hapus data WebView (cache HTTP, storage, service worker)
-/// agar halaman tidak dimuat dari cache versi sebelumnya.
-fn refresh_webview_on_upgrade(app: &tauri::App) {
+/// Saat versi aplikasi berubah, hapus data WebView (cache HTTP, storage, service worker) dari disk
+/// SEBELUM jendela dibuat, agar halaman tidak dimuat dari cache versi sebelumnya.
+/// (Dihapus di disk, bukan clear+reload saat runtime: reload ketika halaman pertama
+/// masih dimuat membuat jendela kosong.)
+fn reset_webview_data_on_upgrade(app: &tauri::App) {
     let ver = app.package_info().version.to_string();
     let Ok(dir) = app.path().app_local_data_dir() else { return };
     let marker = dir.join("webview-version");
     if std::fs::read_to_string(&marker).map(|v| v.trim() == ver).unwrap_or(false) {
         return;
     }
-    if let Some(w) = app.get_webview_window("main") {
-        let _ = w.clear_all_browsing_data();
-        let _ = w.reload();
-    }
+    let _ = std::fs::remove_dir_all(dir.join("EBWebView")); // WebView2 (Windows)
     let _ = std::fs::create_dir_all(&dir);
     let _ = std::fs::write(&marker, &ver);
 }
@@ -258,7 +257,11 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(SerialState::default())
         .setup(|app| {
-            refresh_webview_on_upgrade(app);
+            reset_webview_data_on_upgrade(app);
+            // jendela dibuat di sini (create:false di tauri.conf.json), setelah data lama dibersihkan
+            for cfg in app.config().app.windows.clone() {
+                tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?.build()?;
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
