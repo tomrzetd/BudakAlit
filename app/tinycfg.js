@@ -44,13 +44,13 @@ var BOARDS = {
   esp32s3: {
     name: "ESP32-S3 DevKitC-1 (N16R8)", mcu: "ESP32-S3 Xtensa 2x240 MHz", sketch: "BudakAlit_P4",
     fmt: "esp", target: "CONFIG_IDF_TARGET_ESP32S3",
-    flash_kb: 3072, ram_kb: 8192, ram_note: "PSRAM 8 MB (model, buffer); SRAM internal ±300 KB untuk stack/task: lihat peringatan",
+    flash_kb: 3944, ram_kb: 8192, ram_note: "PSRAM 8 MB (model, buffer); SRAM internal ±300 KB untuk stack/task: lihat peringatan",
     wifi: "bawaan", model: "M", pins: [1, 2].concat(rng(4, 18)).concat([21]).concat(rng(38, 42)).concat([47]),
     adc: setOf(rng(1, 10)), adc2: setOf(rng(11, 20)), pwm: "all", i2s: 2, pwm_ch: 8,
     notes: { 38: "LED RGB di board v1.1", 17: "radar LD2450 bawaan", 18: "radar LD2450 bawaan" },
     builtin: { 48: "LED RGB WS2812" },
     i2c: { sda: [8], scl: [9], any: true },
-    fqbn: "esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=default,DebugLevel=none",
+    fqbn: "esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=rainmaker_4MB,CDCOnBoot=default,DebugLevel=none",
     support: { inmp441: "exp", pcm5102: "ok", camera: "no", ld2450: "ok", buzzer: "ok", ws2812: "ok" }
   },
   stm32h562: {
@@ -97,6 +97,7 @@ var BOARDS = {
 // Stik DS4 butuh Bluetooth Classic (BR/EDR): hanya Pico 2 W (CYW43439). ESP32-S3/P4 & lainnya: tidak.
 Object.keys(BOARDS).forEach(function (k) {
   if (!Object.prototype.hasOwnProperty.call(BOARDS[k].support, "ds4")) BOARDS[k].support.ds4 = k === "pico2w" ? "ok" : "no";
+  if (!Object.prototype.hasOwnProperty.call(BOARDS[k].support, "telegram")) BOARDS[k].support.telegram = k === "esp32s3" ? "ok" : "no";   // P4: +270 KB tidak muat di partisi 3 MB
 });
 
 var LAYOUT = {
@@ -151,7 +152,9 @@ var MODULES = {
   esp8266: { name: "Jembatan Wi-Fi ESP8266 (AI-Thinker ESP-12F)", kind: "uart", flash: 3, ram: 2,
              fixed: { tx: "PA9", rx: "PA10" }, enable: "BRIDGE_ENABLE", desc: "halaman web Tiny untuk STM32; sketch BudakAlit_ESP8266_Bridge" },
   ds4: { name: "Stik DS4 (Bluetooth)", kind: "bt", flash: 165, ram: 24, enable: "PAD_ENABLE",
-         desc: "stik PS4 tanpa kabel: blok 🎮, setir 2 motor & servo; pasang dengan /stik pasang" }
+         desc: "stik PS4 tanpa kabel: blok 🎮, setir 2 motor & servo; pasang dengan /stik pasang" },
+  telegram: { name: "Bot Telegram", kind: "net", flash: 120, ram: 40, enable: "TG_ENABLE",
+              desc: "kirim & terima pesan lewat Wi-Fi internet: ngobrol dengan Tiny, blok 📨; token diisi lewat /telegram" }
 };
 
 var FEATURES = {
@@ -162,7 +165,7 @@ var FEATURES = {
   evolusi: { name: "Evolusi (ES) adapter di RAM", flash: 7, ram_S: 19, ram_M: 30 },
   watermark: { name: "Nama pembuat di firmware", flash: 0, flag: "TINY_NO_WATERMARK", inverse: true }
 };
-var BASE = { esp32p4: [1250, 220], esp32s3: [1150, 150], stm32h562: [120, 230], pico2w: [420, 210], opi_lite2: [2000, 60000], jetson_tk1: [2000, 60000] };
+var BASE = { esp32p4: [1570, 220], esp32s3: [1550, 150], stm32h562: [120, 230], pico2w: [420, 210], opi_lite2: [2000, 60000], jetson_tk1: [2000, 60000] };
 var MODEL_KB = { S: [700, 84], M: [1144, 120] };
 
 var DEFAULT_PINS = {
@@ -422,6 +425,7 @@ function check(cfg) {
     if (cfg.modules.indexOf("motor2") >= 0) recs.push("Setir: analog kiri menggerakkan 2 motor (tahan L1 = pelan, /stik setir 1-3 ganti mode); d-pad menggerakkan servo, segitiga = tengah. Motor berhenti saat stik putus atau program blok jalan.");
     else recs.push("Tanpa modul motor: stik dipakai lewat blok kategori 'Stik 🎮'.");
   }
+  if (cfg.modules.indexOf("telegram") >= 0) recs.push("Bot Telegram: buat bot di @BotFather, lalu di terminal: /telegram token <token>, kirim /start ke bot, /telegram izinkan <chat ID>. Papan harus tersambung Wi-Fi internet (/wifi).");
   if (cfg.modules.indexOf("inmp441") >= 0) recs.push("AI Suara: rekam 'unknown' paling banyak (bising + kata mirip), lalu /audio contoh + /audio evolusi di board.");
   if (cfg.features.evolusi) recs.push("Evolusi teks: host/es_tune di PC lalu tools/es_push.py; di board berfakta: /evolusi mulai 5.");
   if (bud.flash.used > 0.85 * bud.flash.cap && cfg.features.quran) recs.push("Flash mepet: matikan Al-Qur'an (hemat ±104 KB).");
@@ -459,6 +463,7 @@ function config_local(cfg) {
     Object.keys(md.keys).forEach(function (role) { d(md.keys[role], mods.indexOf(m) >= 0 ? pin_c(board, cfg.pins[m + "." + role]) : "-1"); });
   });
   if (b.fmt === "stm") d("BRIDGE_ENABLE", mods.indexOf("esp8266") >= 0 ? 1 : 0);
+  if (b.fmt === "esp") d("TG_ENABLE", mods.indexOf("telegram") >= 0 ? 1 : 0);
   if (b.fmt === "pico") {
     var ds4 = mods.indexOf("ds4") >= 0;
     d("PAD_ENABLE", ds4 ? 1 : 0);

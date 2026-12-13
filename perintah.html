@@ -160,6 +160,12 @@ const CMDS = [
   {c:"Stik DS4",q:"/stik setir 1",a:"setir 2 motor: 1 satu analog · 2 dua analog · 3 tank · 0 mati",t:"cli"},
   {c:"Stik DS4",q:"/stik kecepatan 60",a:"batas kecepatan motor (10-100 %); tahan L1 = setengahnya",t:"cli"},
   {c:"Stik DS4",q:"/stik lupa",a:"hapus pasangan stik (untuk memasangkan stik lain)",t:"cli"},
+  // ---- Bot Telegram (ESP32)
+  {c:"Telegram",q:"/telegram token <token>",a:"simpan token dari @BotFather (tersimpan di papan, tidak di zip)",t:"cli"},
+  {c:"Telegram",q:"/telegram izinkan <chat ID>",a:"izinkan chat (ID dikirim bot saat kamu /start di Telegram)",t:"cli"},
+  {c:"Telegram",q:"/telegram",a:"status: nama bot, chat diizinkan, jumlah pesan",t:"cli"},
+  {c:"Telegram",q:"/telegram uji",a:"kirim pesan uji ke semua chat yang diizinkan",t:"cli"},
+  {c:"Telegram",q:"/telegram cabut <chat ID>",a:"hapus izin satu chat; /telegram lupa = hapus semua",t:"cli"},
   // ---- Umum (model)
   {c:"Umum (model)",q:"apa ibu kota prancis?",a:"Ibu kota Prancis adalah Paris.",t:"model"},
   {c:"Umum (model)",q:"siapa presiden pertama indonesia?",a:"Ir. Soekarno.",t:"model"},

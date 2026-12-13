@@ -210,7 +210,7 @@ pub fn ports_json() -> String {
 pub fn board_arduino(board: &str) -> Option<(&'static str, &'static str)> {
     match board {
         "esp32p4" => Some(("esp32:esp32:esp32p4:PSRAM=enabled,PartitionScheme=huge_app,CDCOnBoot=cdc,DebugLevel=none", "BudakAlit_P4")),
-        "esp32s3" => Some(("esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=default,DebugLevel=none", "BudakAlit_P4")),
+        "esp32s3" => Some(("esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=rainmaker_4MB,CDCOnBoot=default,DebugLevel=none", "BudakAlit_P4")),
         "stm32h562" => Some(("STMicroelectronics:stm32:GenH5:pnum=WEACT_H562RG,usb=CDCgen,opt=o3std,upload_method=dfuMethod", "BudakAlit_STM32")),
         "pico2w" => Some(("rp2040:rp2040:rpipico2w:flash=4194304_1048576,freq=150,opt=Optimize3,usbstack=picosdk", "BudakAlit_Pico2W")),
         _ => None,
