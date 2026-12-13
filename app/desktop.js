@@ -228,7 +228,12 @@
   }
   async function refreshPorts() {
     var prev = $("bnf-port").value, ports = {}, order = [];
-    function add(a, label) { if (!a) return; if (!ports[a]) { ports[a] = ""; order.push(a); } if (label && !ports[a]) ports[a] = label; }
+    // gabungan arduino-cli + daftar OS: satu entri per alamat (label kosong "" tetap berarti SUDAH ada)
+    function add(a, label) {
+      if (!a) return;
+      if (!Object.prototype.hasOwnProperty.call(ports, a)) { ports[a] = ""; order.push(a); }
+      if (label && !ports[a]) ports[a] = label;
+    }
     try {
       var j = JSON.parse(await invoke("list_ports")); var arr = j.detected_ports || j;
       (arr || []).forEach(function (p) {
@@ -240,6 +245,9 @@
       });
     } catch (e) {}
     try { JSON.parse(await invoke("serial_list")).forEach(function (p) { add(p.name, p.label); }); } catch (e) {}
+    // port USB (berlabel: papan/chip USB-serial) di atas, lalu urut nomor (COM3 < COM10)
+    var num = function (a) { var m = /(\d+)$/.exec(a); return m ? +m[1] : 0; };
+    order.sort(function (x, y) { return (ports[y] ? 1 : 0) - (ports[x] ? 1 : 0) || num(x) - num(y) || (x < y ? -1 : x > y ? 1 : 0); });
     $("bnf-port").innerHTML = order.length ? order.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a + (ports[a] ? " — " + ports[a] : "")) + "</option>"; }).join("")
       : '<option value="">(tak ada port — colok papan lalu ↻)</option>';
     if (prev && ports.hasOwnProperty(prev)) $("bnf-port").value = prev;
