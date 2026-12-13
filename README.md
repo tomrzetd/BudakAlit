@@ -118,7 +118,7 @@ Kanvas blok bergaya *Scratch/Blockly* yang langsung mengendalikan papan **saat i
 - **GPIO realtime** — baca/tulis pin, PWM, nyala/redup LED, tombol.
 - **Sensor** — warna (TCS34725), jarak laser (VL53L0X), gestur (PAJ7620), kompas (QMC5883L), suhu/lembap/tekanan (BME280), suhu IR (MLX90614), ultrasonik (HC‑SR04), radar (HLK‑LD2450).
 - **Aktuator** — 2 motor DC (L298N/DRV8833), 2 servo SG90, buzzer.
-- **Telegram 📨** — bot Telegram di ESP32: ngobrol dengan Tiny dari HP, kirim notifikasi dari blok, dan reaksi terhadap pesan (mis. *lampu nyala*).
+- **Telegram 📨** — bot Telegram di ESP32-S3/P4, Pico 2 W, dan board Linux: ngobrol dengan Tiny dari HP, kirim notifikasi dari blok, dan reaksi terhadap pesan (mis. *lampu nyala*).
 - **Stik 🎮** — stik DS4 (PS4) lewat Bluetooth di Pico 2 W: baca analog & tombol dari blok, atau mode setir langsung untuk robot 2 motor + servo.
 - **Waktu** — jeda, selang berkala, pewaktu.
 - **Tampilan & suara** — wajah Tiny & teks di LCD bulat GC9A01, nada lewat DAC PCM5102, dengar suara lewat mic INMP441.

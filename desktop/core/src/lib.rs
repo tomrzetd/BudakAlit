@@ -209,8 +209,8 @@ pub fn ports_json() -> String {
 // ------------------------------------------------------------------ peta board -> fqbn/sketch
 pub fn board_arduino(board: &str) -> Option<(&'static str, &'static str)> {
     match board {
-        "esp32p4" => Some(("esp32:esp32:esp32p4:PSRAM=enabled,PartitionScheme=huge_app,CDCOnBoot=cdc,DebugLevel=none", "BudakAlit_P4")),
-        "esp32s3" => Some(("esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=rainmaker_4MB,CDCOnBoot=default,DebugLevel=none", "BudakAlit_P4")),
+        "esp32p4" => Some(("esp32:esp32:esp32p4:PSRAM=enabled,FlashSize=16M,PartitionScheme=custom,CDCOnBoot=cdc,DebugLevel=none", "BudakAlit_P4")),
+        "esp32s3" => Some(("esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=custom,CDCOnBoot=default,DebugLevel=none", "BudakAlit_P4")),
         "stm32h562" => Some(("STMicroelectronics:stm32:GenH5:pnum=WEACT_H562RG,usb=CDCgen,opt=o3std,upload_method=dfuMethod", "BudakAlit_STM32")),
         "pico2w" => Some(("rp2040:rp2040:rpipico2w:flash=4194304_1048576,freq=150,opt=Optimize3,usbstack=picosdk", "BudakAlit_Pico2W")),
         _ => None,
@@ -297,12 +297,15 @@ pub fn build<F: FnMut(&str)>(board: &str, workdir: &Path, fqbn_want: Option<&str
         c.current_dir(workdir).args(["compile", "--verbose", "--fqbn", fqbn, &format!("arduino/{}", sketch)]);
         run_stream(c, |l| { if let Some(x) = tidy_compile_line(l) { on_line(&x); } })
     } else if is_linux_board(board) {
-        let make = locate_tool("make")
-            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "make tidak ditemukan di PATH"))?;
-        let target = if board == "jetson_tk1" { "tk1" } else { "h6" };
-        on_line(&format!("$ make BOARD={} (di folder linux/)", target));
-        let mut c = Command::new(make);
-        c.current_dir(workdir.join("linux")).args([format!("BOARD={}", target)]);
+        // build.sh dari konfigurator memuat semua flag rakitan (BOARD, AUDIO, TG, -DTINY_NO_*)
+        let sh = find_in_path("sh")
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "sh tidak ditemukan (build board Linux dijalankan di board itu)"))?;
+        if locate_tool("make").is_none() {
+            return Err(std::io::Error::new(std::io::ErrorKind::NotFound, "make tidak ditemukan di PATH"));
+        }
+        on_line("$ sh build.sh");
+        let mut c = Command::new(sh);
+        c.current_dir(workdir).arg("build.sh");
         run_stream(c, on_line)
     } else {
         Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "board tidak dikenal"))
@@ -340,6 +343,10 @@ mod tests {
         assert_eq!(pick_fqbn(b, Some("esp32:esp32:esp32s3")), b);
         assert_eq!(pick_fqbn(b, Some("rp2040:rp2040:rpipico2w:flash=4194304_1048576 & calc")), b);
         assert_eq!(pick_fqbn(b, None), b);
+    }
+    #[test]
+    fn sh_ditemukan_di_linux() {
+        if cfg!(unix) { assert!(find_in_path("sh").is_some()); }
     }
     #[test]
     fn pisah_cr() {
