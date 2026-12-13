@@ -276,9 +276,20 @@ pub fn run_stream<F: FnMut(&str)>(mut cmd: Command, mut on_line: F) -> std::io::
     Ok(status.success())
 }
 
+/// fqbn dari konfigurator (mis. + ",ipbtstack=ipv4btcble" untuk stik DS4) dipakai bila awalannya sama
+/// dengan fqbn bawaan board dan hanya berisi karakter aman; selain itu fqbn bawaan.
+pub fn pick_fqbn<'a>(base: &'a str, want: Option<&'a str>) -> &'a str {
+    match want {
+        Some(w) if w.starts_with(base)
+            && w.chars().all(|c| c.is_ascii_alphanumeric() || ":_=,.-".contains(c)) => w,
+        _ => base,
+    }
+}
+
 /// build firmware di `workdir` (folder hasil ekspor konfigurator). ESP/STM/Pico -> arduino-cli; Linux -> make.
-pub fn build<F: FnMut(&str)>(board: &str, workdir: &Path, mut on_line: F) -> std::io::Result<bool> {
-    if let Some((fqbn, sketch)) = board_arduino(board) {
+pub fn build<F: FnMut(&str)>(board: &str, workdir: &Path, fqbn_want: Option<&str>, mut on_line: F) -> std::io::Result<bool> {
+    if let Some((base, sketch)) = board_arduino(board) {
+        let fqbn = pick_fqbn(base, fqbn_want);
         let cli = locate_tool("arduino-cli")
             .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "arduino-cli tidak ditemukan (pasang arduino-cli, atau Arduino IDE 2.x)"))?;
         on_line(&format!("$ arduino-cli compile --verbose --fqbn {} arduino/{}", fqbn, sketch));
@@ -299,9 +310,10 @@ pub fn build<F: FnMut(&str)>(board: &str, workdir: &Path, mut on_line: F) -> std
 }
 
 /// flash firmware ke `port` (ESP/STM/Pico lewat arduino-cli upload).
-pub fn flash<F: FnMut(&str)>(board: &str, port: &str, workdir: &Path, mut on_line: F) -> std::io::Result<bool> {
-    let (fqbn, sketch) = board_arduino(board)
+pub fn flash<F: FnMut(&str)>(board: &str, port: &str, workdir: &Path, fqbn_want: Option<&str>, mut on_line: F) -> std::io::Result<bool> {
+    let (base, sketch) = board_arduino(board)
         .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidInput, "flash board ini belum didukung (Linux: jalankan di board)"))?;
+    let fqbn = pick_fqbn(base, fqbn_want);
     let cli = locate_tool("arduino-cli")
         .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "arduino-cli tidak ditemukan (pasang arduino-cli, atau Arduino IDE 2.x)"))?;
     on_line(&format!("$ arduino-cli upload -p {} --fqbn {} arduino/{}", port, fqbn, sketch));
@@ -320,6 +332,14 @@ mod tests {
         assert_eq!(tidy_compile_line("Using previously compiled file: /tmp/core/a.c.o").unwrap(), "  ok a.c");
         assert_eq!(tidy_compile_line("Compiling sketch...").unwrap(), "Compiling sketch...");
         assert!(tidy_compile_line("   ").is_none());
+    }
+    #[test]
+    fn fqbn_aman() {
+        let b = "rp2040:rp2040:rpipico2w:flash=4194304_1048576";
+        assert_eq!(pick_fqbn(b, Some("rp2040:rp2040:rpipico2w:flash=4194304_1048576,ipbtstack=ipv4btcble")), "rp2040:rp2040:rpipico2w:flash=4194304_1048576,ipbtstack=ipv4btcble");
+        assert_eq!(pick_fqbn(b, Some("esp32:esp32:esp32s3")), b);
+        assert_eq!(pick_fqbn(b, Some("rp2040:rp2040:rpipico2w:flash=4194304_1048576 & calc")), b);
+        assert_eq!(pick_fqbn(b, None), b);
     }
     #[test]
     fn pisah_cr() {

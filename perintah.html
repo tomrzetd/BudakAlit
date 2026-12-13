@@ -154,6 +154,12 @@ const CMDS = [
   {c:"I/O & Sensor",q:"berapa suhu chip?",a:"Suhu chip = … °C",t:"pasti"},
   {c:"I/O & Sensor",q:"/i2c",a:"pindai sensor I2C (BME280, VL53L0X, …)",t:"cli"},
   {c:"I/O & Sensor",q:"/i2c baca",a:"baca semua sensor yang dikenal",t:"cli"},
+  // ---- Stik DS4 (Pico 2 W)
+  {c:"Stik DS4",q:"/stik pasang",a:"cari & pasangkan stik (tahan SHARE + PS sampai lampu kedip cepat)",t:"cli"},
+  {c:"Stik DS4",q:"/stik",a:"status: tersambung?, posisi analog, tombol yang ditekan, mode setir",t:"cli"},
+  {c:"Stik DS4",q:"/stik setir 1",a:"setir 2 motor: 1 satu analog · 2 dua analog · 3 tank · 0 mati",t:"cli"},
+  {c:"Stik DS4",q:"/stik kecepatan 60",a:"batas kecepatan motor (10-100 %); tahan L1 = setengahnya",t:"cli"},
+  {c:"Stik DS4",q:"/stik lupa",a:"hapus pasangan stik (untuk memasangkan stik lain)",t:"cli"},
   // ---- Umum (model)
   {c:"Umum (model)",q:"apa ibu kota prancis?",a:"Ibu kota Prancis adalah Paris.",t:"model"},
   {c:"Umum (model)",q:"siapa presiden pertama indonesia?",a:"Ir. Soekarno.",t:"model"},

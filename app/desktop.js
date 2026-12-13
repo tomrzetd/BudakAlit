@@ -158,6 +158,8 @@
   function paintStatus() { if (!job.timer) return; $("bnf-status").innerHTML = '<span class="spin"></span><span>' + esc(job.stage) + "  " + fmt(Date.now() - job.t0) + "</span>"; }
   function setStage(s) { job.stage = s; paintStatus(); }
   function curCfg() { return window.__getCfg ? window.__getCfg() : null; }
+  // fqbn sesuai modul (mis. stik DS4 menambah Bluetooth); null = bawaan board di sisi Rust
+  function curFqbn(cfg) { try { return window.TinyCfg && window.TinyCfg.fqbn ? window.TinyCfg.fqbn(cfg) || null : null; } catch (e) { return null; } }
   function boardKind() { var c = curCfg(); var b = c && c.board || ""; return /^esp/.test(b) ? "esp" : b; }
 
   // ------------------------------------------------------------------ mesin progres (tidak pernah mundur)
@@ -258,7 +260,7 @@
       state.workdir = await invoke("prepare_build", { zipB64: u8toB64(z.bytes) });
       logLine("Folder kerja: " + state.workdir);
       setStage("Meng-compile… (kali pertama bisa beberapa menit)"); pCap(10);
-      var ok = await invoke("build", { board: cfg.board, workdir: state.workdir });
+      var ok = await invoke("build", { board: cfg.board, workdir: state.workdir, fqbn: curFqbn(cfg) });
       endJob(ok, ok ? "Build selesai" : "Build gagal — lihat pesan di log");
       return ok;
     } catch (e) { endJob(false, e.message || e); return false; }
@@ -277,7 +279,7 @@
     await nextPaint();
     var ok = false;
     try {
-      ok = await invoke("flash", { board: cfg.board, port: port, workdir: state.workdir });
+      ok = await invoke("flash", { board: cfg.board, port: port, workdir: state.workdir, fqbn: curFqbn(cfg) });
       endJob(ok, ok ? "Flash selesai — papan siap" : "Flash gagal");
     } catch (e) { endJob(false, e.message || e); }
     finally { setBusy(false); }

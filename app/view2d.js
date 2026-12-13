@@ -6,7 +6,7 @@
   "use strict";
   const NS = "http://www.w3.org/2000/svg";
   const REF = { lcd: "DSP", inmp441: "MIC", pcm5102: "DAC", tcs34725: "COL", bme280: "ENV", vl53l0x: "TOF", paj7620: "GES", qmc5883: "MAG",
-    mlx90614: "IR", motor2: "DRV", servo2: "SRV", hcsr04: "US", buzzer: "BZ", ld2450: "RAD", camera: "CAM", esp8266: "WIFI", usbmic: "MIC", tca9548a: "MUX" };
+    mlx90614: "IR", motor2: "DRV", servo2: "SRV", hcsr04: "US", buzzer: "BZ", ld2450: "RAD", camera: "CAM", esp8266: "WIFI", usbmic: "MIC", tca9548a: "MUX", ds4: "PAD" };
   const WIRE = ["#e53935", "#f9a825", "#2e7d32", "#1565c0", "#ef6c00", "#6a1b9a", "#00838f", "#ad1457", "#5d4037", "#37474f"];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const rot = (x, y, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return { x: x * c - y * s, y: x * s + y * c }; };
@@ -43,6 +43,7 @@
       const md = db.modules[m], roles = (md.roles || []).map((r) => r[0]);
       const keyed = (md.kind === "i2c" ? ["sda", "scl"] : roles).map((r) => ({ r, key: md.kind === "i2c" ? "i2c." + r : m + "." + r }));
       const nice = (r) => ({ sck: m === "lcd" ? "SCL" : "SCK", mosi: m === "lcd" ? "SDA" : "MOSI", bl: "BLK" }[r] || r.toUpperCase().replace("KIRI_", "L").replace("KANAN_", "R").replace("SERVO", "S"));
+      if (md.kind === "bt") return { W: 10, D: 6, pins: [], name: md.name };   // nirkabel: tanpa kaki/kabel
       if (m === "lcd") {                                          // header 1 kolom di kiri, urutan modul asli
         const by = Object.fromEntries(keyed.map((q) => [q.r, q]));
         const all = [by.rst, by.cs, by.dc, by.mosi, by.sck, { r: "GND" }, { r: "VCC" }, by.bl].filter(Boolean);

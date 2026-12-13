@@ -94,6 +94,10 @@ var BOARDS = {
     support: { inmp441: "no", pcm5102: "no", camera: "no", ld2450: "no", buzzer: "no", ws2812: "no", lcd: "no", usbmic: "ok", hcsr04: "ok" }
   }
 };
+// Stik DS4 butuh Bluetooth Classic (BR/EDR): hanya Pico 2 W (CYW43439). ESP32-S3/P4 & lainnya: tidak.
+Object.keys(BOARDS).forEach(function (k) {
+  if (!Object.prototype.hasOwnProperty.call(BOARDS[k].support, "ds4")) BOARDS[k].support.ds4 = k === "pico2w" ? "ok" : "no";
+});
 
 var LAYOUT = {
   esp32s3: [["!3V3", "!3V3", "!RST", 4, 5, 6, 7, 15, 16, 17, 18, 8, "!3", "!46", 9, 10, 11, 12, 13, 14, "!5V", "!GND"],
@@ -145,7 +149,9 @@ var MODULES = {
   camera: { name: "Kamera OV5647 (MIPI-CSI)", kind: "csi", flash: 60, ram: 600, desc: "pakai I2C 7/8 (SCCB)" },
   usbmic: { name: "Mic USB / ALSA (AI Suara Linux)", kind: "alsa", flash: 40, ram: 64, desc: "make AUDIO=1 (libasound2-dev); tanpa pin header" },
   esp8266: { name: "Jembatan Wi-Fi ESP8266 (AI-Thinker ESP-12F)", kind: "uart", flash: 3, ram: 2,
-             fixed: { tx: "PA9", rx: "PA10" }, enable: "BRIDGE_ENABLE", desc: "halaman web Tiny untuk STM32; sketch BudakAlit_ESP8266_Bridge" }
+             fixed: { tx: "PA9", rx: "PA10" }, enable: "BRIDGE_ENABLE", desc: "halaman web Tiny untuk STM32; sketch BudakAlit_ESP8266_Bridge" },
+  ds4: { name: "Stik DS4 (Bluetooth)", kind: "bt", flash: 165, ram: 24, enable: "PAD_ENABLE",
+         desc: "stik PS4 tanpa kabel: blok 🎮, setir 2 motor & servo; pasang dengan /stik pasang" }
 };
 
 var FEATURES = {
@@ -411,6 +417,11 @@ function check(cfg) {
   if (mux) recs.push("TCA9548A: A0-A2 ke GND (0x70). Sensor di kanal SDx/SCx; cek dengan /i2c. Beberapa sensor SEJENIS: blok '🔀 pakai kanal n' sebelum membaca.");
   if (cfg.modules.indexOf("motor2") >= 0) recs.push("Motor: daya dari baterai terpisah ke driver, GND disatukan; jangan dari pin ESP/USB.");
   if (cfg.modules.indexOf("servo2") >= 0) recs.push("Servo: 5 V dari regulator terpisah (mis. 5V L298N atau step-down), bukan 3V3 board.");
+  if (cfg.modules.indexOf("ds4") >= 0) {
+    recs.push("Stik DS4: setelah flash ketik /stik pasang sambil menahan SHARE + PS sampai lampu berkedip cepat. Berikutnya cukup tekan PS.");
+    if (cfg.modules.indexOf("motor2") >= 0) recs.push("Setir: analog kiri menggerakkan 2 motor (tahan L1 = pelan, /stik setir 1-3 ganti mode); d-pad menggerakkan servo, segitiga = tengah. Motor berhenti saat stik putus atau program blok jalan.");
+    else recs.push("Tanpa modul motor: stik dipakai lewat blok kategori 'Stik 🎮'.");
+  }
   if (cfg.modules.indexOf("inmp441") >= 0) recs.push("AI Suara: rekam 'unknown' paling banyak (bising + kata mirip), lalu /audio contoh + /audio evolusi di board.");
   if (cfg.features.evolusi) recs.push("Evolusi teks: host/es_tune di PC lalu tools/es_push.py; di board berfakta: /evolusi mulai 5.");
   if (bud.flash.used > 0.85 * bud.flash.cap && cfg.features.quran) recs.push("Flash mepet: matikan Al-Qur'an (hemat ±104 KB).");
@@ -448,6 +459,18 @@ function config_local(cfg) {
     Object.keys(md.keys).forEach(function (role) { d(md.keys[role], mods.indexOf(m) >= 0 ? pin_c(board, cfg.pins[m + "." + role]) : "-1"); });
   });
   if (b.fmt === "stm") d("BRIDGE_ENABLE", mods.indexOf("esp8266") >= 0 ? 1 : 0);
+  if (b.fmt === "pico") {
+    var ds4 = mods.indexOf("ds4") >= 0;
+    d("PAD_ENABLE", ds4 ? 1 : 0);
+    if (ds4) {
+      [["kiri_a", "PAD_MOTOR_L_A"], ["kiri_b", "PAD_MOTOR_L_B"], ["kanan_a", "PAD_MOTOR_R_A"], ["kanan_b", "PAD_MOTOR_R_B"]].forEach(function (x) {
+        d(x[1], mods.indexOf("motor2") >= 0 ? pin_c(board, cfg.pins["motor2." + x[0]]) : "-1");
+      });
+      [["servo1", "PAD_SERVO1"], ["servo2", "PAD_SERVO2"]].forEach(function (x) {
+        d(x[1], mods.indexOf("servo2") >= 0 ? pin_c(board, cfg.pins["servo2." + x[0]]) : "-1");
+      });
+    }
+  }
   d("I2C_MUX_ENABLE", mux_on(cfg) ? 1 : 0);
   if (mux_on(cfg)) {
     d("I2C_MUX_ADDR", "0x70");
@@ -464,6 +487,13 @@ function build_local(cfg) {
   return L.join("\n") + "\n";
 }
 function flags(cfg) { return Object.keys(FEATURES).filter(function (k) { return FEATURES[k].flag && !(cfg.features[k] === undefined ? true : cfg.features[k]); }).map(function (k) { return FEATURES[k].flag; }); }
+
+// fqbn arduino-cli; stik DS4 menambah Bluetooth ke stack Wi-Fi Pico 2 W
+function fqbn(cfg) {
+  var b = BOARDS[cfg.board], f = b.fqbn || "";
+  if (b.fmt === "pico" && cfg.modules.indexOf("ds4") >= 0) f += ",ipbtstack=ipv4btcble";
+  return f;
+}
 
 function build_scripts(cfg, port) {
   port = port || "COM8";
@@ -487,13 +517,13 @@ function build_scripts(cfg, port) {
   var sh = ["#!/bin/sh", "# Build BudakAlit untuk " + b.name + " (dibuat configurator). Pemakaian: sh build.sh /dev/ttyACM0", "set -e",
     'PORT="${1:-/dev/ttyACM0}"', 'cd "$(dirname "$0")"',
     "arduino-cli core install " + core + " --additional-urls " + url,
-    "arduino-cli compile --fqbn " + b.fqbn + " " + sk,
-    'arduino-cli upload -p "$PORT" --fqbn ' + b.fqbn + " " + sk];
+    "arduino-cli compile --fqbn " + fqbn(cfg) + " " + sk,
+    'arduino-cli upload -p "$PORT" --fqbn ' + fqbn(cfg) + " " + sk];
   var bat = ["@echo off", "REM Build BudakAlit untuk " + b.name + " (dibuat configurator). Pemakaian: build.bat COM8",
     "set PORT=%1", 'if "%PORT%"=="" set PORT=' + port, "cd /d %~dp0",
     "arduino-cli core install " + core + " --additional-urls " + url,
-    "arduino-cli compile --fqbn " + b.fqbn + " " + sk + " || exit /b 1",
-    "arduino-cli upload -p %PORT% --fqbn " + b.fqbn + " " + sk];
+    "arduino-cli compile --fqbn " + fqbn(cfg) + " " + sk + " || exit /b 1",
+    "arduino-cli upload -p %PORT% --fqbn " + fqbn(cfg) + " " + sk];
   if (cfg.modules.indexOf("esp8266") >= 0) {
     sh = sh.concat(["# Jembatan ESP8266 (USB-TTL, GPIO0 ke GND saat flashing): sh build.sh PORT_STM PORT_ESP",
       "arduino-cli core install esp8266:esp8266 --additional-urls https://arduino.esp8266.com/stable/package_esp8266com_index.json",
@@ -575,7 +605,7 @@ function db() {
   return { boards: boards, modules: mods, features: FEATURES };
 }
 
-root.TinyCfg = { db: db, default_cfg: default_cfg, check: check, generate: generate, auto_assign: auto_assign,
+root.TinyCfg = { db: db, default_cfg: default_cfg, check: check, generate: generate, auto_assign: auto_assign, fqbn: fqbn,
                  BOARDS: BOARDS, MODULES: MODULES, FEATURES: FEATURES, _internal: { pin_label: pin_label, pin_c: pin_c, norm_pin: norm_pin } };
 
 })(typeof window !== "undefined" ? window : globalThis);

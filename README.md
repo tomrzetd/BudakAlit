@@ -118,6 +118,7 @@ Kanvas blok bergaya *Scratch/Blockly* yang langsung mengendalikan papan **saat i
 - **GPIO realtime** — baca/tulis pin, PWM, nyala/redup LED, tombol.
 - **Sensor** — warna (TCS34725), jarak laser (VL53L0X), gestur (PAJ7620), kompas (QMC5883L), suhu/lembap/tekanan (BME280), suhu IR (MLX90614), ultrasonik (HC‑SR04), radar (HLK‑LD2450).
 - **Aktuator** — 2 motor DC (L298N/DRV8833), 2 servo SG90, buzzer.
+- **Stik 🎮** — stik DS4 (PS4) lewat Bluetooth di Pico 2 W: baca analog & tombol dari blok, atau mode setir langsung untuk robot 2 motor + servo.
 - **Waktu** — jeda, selang berkala, pewaktu.
 - **Tampilan & suara** — wajah Tiny & teks di LCD bulat GC9A01, nada lewat DAC PCM5102, dengar suara lewat mic INMP441.
 - **AI** — blok memanggil BudakAlit untuk menjawab/berkomentar atas bacaan sensor.
@@ -129,7 +130,7 @@ Kanvas blok bergaya *Scratch/Blockly* yang langsung mengendalikan papan **saat i
 | **ESP32‑P4** (DFRobot FireBeetle 2) | paling lengkap: kamera, AI suara, DAC |
 | **ESP32‑S3** DevKitC‑1 (N16R8) | Wi‑Fi bawaan, halaman web Tiny |
 | **WeAct STM32H562VGT6** | hemat, pakai jembatan Wi‑Fi ESP8266 untuk web |
-| **Raspberry Pi Pico 2 W** | RP2350, Wi‑Fi CYW43439 |
+| **Raspberry Pi Pico 2 W** | RP2350, Wi‑Fi + Bluetooth CYW43439, stik DS4 (PS4) |
 | **Orange Pi Lite2** (Allwinner H6) | Linux (Armbian) |
 | **NVIDIA Jetson TK1** | Linux (Ubuntu 14.04 armhf) |
 

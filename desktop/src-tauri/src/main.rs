@@ -49,9 +49,9 @@ fn prepare_build(zip_b64: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-async fn build(app: AppHandle, board: String, workdir: String) -> Result<bool, String> {
+async fn build(app: AppHandle, board: String, workdir: String, fqbn: Option<String>) -> Result<bool, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        budakalit_core::build(&board, Path::new(&workdir), |line| {
+        budakalit_core::build(&board, Path::new(&workdir), fqbn.as_deref(), |line| {
             let _ = app.emit("job-log", line.to_string());
         })
         .map_err(|e| e.to_string())
@@ -61,14 +61,14 @@ async fn build(app: AppHandle, board: String, workdir: String) -> Result<bool, S
 }
 
 #[tauri::command]
-async fn flash(app: AppHandle, st: State<'_, SerialState>, board: String, port: String, workdir: String) -> Result<bool, String> {
+async fn flash(app: AppHandle, st: State<'_, SerialState>, board: String, port: String, workdir: String, fqbn: Option<String>) -> Result<bool, String> {
     // port tidak bisa dipakai dua program: lepas terminal serial sebelum flash
     if let Some(p) = serial_close_inner(&st) {
         let _ = app.emit("job-log", format!("(terminal serial {} dilepas untuk flash)", p));
         std::thread::sleep(Duration::from_millis(300));
     }
     tauri::async_runtime::spawn_blocking(move || {
-        budakalit_core::flash(&board, &port, Path::new(&workdir), |line| {
+        budakalit_core::flash(&board, &port, Path::new(&workdir), fqbn.as_deref(), |line| {
             let _ = app.emit("job-log", line.to_string());
         })
         .map_err(|e| e.to_string())

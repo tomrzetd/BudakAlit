@@ -120,6 +120,20 @@
       r(W * .45 + 3, 8, 8.5, 7, "url(#rk-tin)", 1) + r(W * .45 + 14.5, 8, 8.5, 7, "url(#rk-tin)", 1) + r(W * .45 + 9, 9, 8, 5, "#c9ced1", 1) + t(W * .45 - 4, 15, "J1", 7, "#f4f4f0", "end") +
       qfn(W / 2, D * .34, 16, 0, "", "", 5),
     servo2: (W, D) => pcb(0, 0, W, D, "#203a7a") + t(W / 2, D * .45, "SERVO SG90 x2", 9),
+    ds4: (W, D) => {                                          // gamepad generik (tanpa kabel): badan + 2 pegangan, d-pad, 4 tombol, 2 analog
+      const body = `M${W * .2},${D * .14} H${W * .8} Q${W * .97},${D * .14} ${W * .99},${D * .62} Q${W},${D * .98} ${W * .86},${D * .98} Q${W * .76},${D * .98} ${W * .68},${D * .7} H${W * .32} Q${W * .24},${D * .98} ${W * .14},${D * .98} Q0,${D * .98} ${W * .01},${D * .62} Q${W * .03},${D * .14} ${W * .2},${D * .14} Z`;
+      let s = p(body, "#262b33", "#0e1116", 1.5) + p(body, "url(#rk-gloss)");
+      s += r(W * .38, D * .2, W * .24, D * .2, "#3a404b", 4, "#15181d", 1);   // touchpad
+      const dx = W * .2, dy = D * .4, a = D * .055;                            // d-pad
+      s += r(dx - a, dy - a * 3, a * 2, a * 6, "#11141a", 2) + r(dx - a * 3, dy - a, a * 6, a * 2, "#11141a", 2);
+      const bx = W * .8, by = D * .4, o = D * .11, br = D * .05;               // 4 tombol (warna polos)
+      s += c(bx, by - o, br, "#3fbf8f") + c(bx + o, by, br, "#e5534b") + c(bx, by + o, br, "#5b8def") + c(bx - o, by, br, "#d27adb");
+      [W * .36, W * .64].forEach((x) => { s += c(x, D * .62, D * .1, "#0b0d11", "#4a515c", 1.5) + c(x, D * .62, D * .065, "#2b3039"); });
+      s += c(W * .5, D * .52, D * .035, "#8a93a3");                         // tombol home
+      s += t(W * .5, D * .09, "Bluetooth", 9, "#2f6fd6");
+      for (let k = 1; k <= 3; ++k) s += p(`M${W * .5 - k * 7},${D * .02 - k * 4} Q${W * .5},${D * .02 - k * 9} ${W * .5 + k * 7},${D * .02 - k * 4}`, "none", "#2f6fd6", 1.6, 'stroke-linecap="round" opacity="' + (1 - k * .22) + '"');
+      return s;
+    },
     hcsr04: (W, D) => pcb(0, 0, W, D, "#1f6fb2") + r(W * .44, D * .1, 16, 7, "url(#rk-metal)", 3) + t(W / 2, D * .62, "HC-SR04", 9),
     esp8266: (W, D) => pcb(0, 0, W, D, "#1f3f9a") + shield(W * .12, D * .1, W * .76, D * .5, "ESP8266MOD", "AI-THINKER") + antenna(W * .2, 2, W * .5) + t(W / 2, D * .72, "ESP-12F", 8),
     usbmic: (W, D) => pcb(0, 0, W, D, "#4a4f55") + r(W * .3, D * .2, W * .4, D * .3, "url(#rk-metal)", 4) + t(W / 2, D * .72, "USB MIC", 8),
