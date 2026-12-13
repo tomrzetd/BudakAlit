@@ -210,7 +210,7 @@ pub fn ports_json() -> String {
 pub fn board_arduino(board: &str) -> Option<(&'static str, &'static str)> {
     match board {
         "esp32p4" => Some(("esp32:esp32:esp32p4:PSRAM=enabled,PartitionScheme=huge_app,CDCOnBoot=cdc,DebugLevel=none", "BudakAlit_P4")),
-        "esp32s3" => Some(("esp32:esp32:esp32s3:PSRAM=opi,FlashMode=opi,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=cdc,DebugLevel=none", "BudakAlit_P4")),
+        "esp32s3" => Some(("esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=default,DebugLevel=none", "BudakAlit_P4")),
         "stm32h562" => Some(("STMicroelectronics:stm32:GenH5:pnum=WEACT_H562RG,usb=CDCgen,opt=o3std,upload_method=dfuMethod", "BudakAlit_STM32")),
         "pico2w" => Some(("rp2040:rp2040:rpipico2w:flash=4194304_1048576,freq=150,opt=Optimize3,usbstack=picosdk", "BudakAlit_Pico2W")),
         _ => None,
@@ -219,6 +219,44 @@ pub fn board_arduino(board: &str) -> Option<(&'static str, &'static str)> {
 pub fn is_linux_board(board: &str) -> bool { board == "opi_lite2" || board == "jetson_tk1" }
 
 // ------------------------------------------------------------------ jalankan sambil streaming baris
+/// Pecah keluaran per baris; '\r' juga dihitung pemisah (progres esptool/picotool ditulis ulang pakai '\r').
+fn split_lines<R: std::io::Read, G: FnMut(String)>(r: R, mut put: G) {
+    let mut rd = BufReader::new(r);
+    let mut cur: Vec<u8> = Vec::new();
+    loop {
+        let buf = match rd.fill_buf() { Ok(b) if !b.is_empty() => b, _ => break };
+        let n = buf.len();
+        for &b in buf {
+            if b == b'\n' || b == b'\r' {
+                if !cur.is_empty() { put(String::from_utf8_lossy(&cur).into_owned()); cur.clear(); }
+            } else { cur.push(b); }
+        }
+        rd.consume(n);
+    }
+    if !cur.is_empty() { put(String::from_utf8_lossy(&cur).into_owned()); }
+}
+
+/// Ringkas keluaran `arduino-cli compile --verbose`: perintah kompiler yang panjang -> "  cc nama.cpp".
+pub fn tidy_compile_line(line: &str) -> Option<String> {
+    let t = line.trim();
+    if let Some(rest) = t.strip_prefix("Using previously compiled file:") {
+        let f = rest.trim().rsplit(['/', '\\']).next().unwrap_or("").trim_end_matches(".o");
+        return Some(format!("  ok {}", f));
+    }
+    if t.len() > 200 && (t.contains(" -c ") || t.contains(" -o ")) {
+        if let Some(i) = t.rfind(" -o ") {
+            let out = t[i + 4..].trim().trim_matches('"');
+            let out = out.split_whitespace().next().unwrap_or(out).trim_matches('"');
+            let f = out.rsplit(['/', '\\']).next().unwrap_or(out);
+            if f.ends_with(".o") { return Some(format!("  cc {}", f.trim_end_matches(".o"))); }
+            return Some(format!("  ld {}", f));
+        }
+        return Some(format!("{}…", &t[..t.char_indices().nth(160).map(|x| x.0).unwrap_or(t.len())]));
+    }
+    if t.is_empty() { return None; }
+    Some(line.to_string())
+}
+
 pub fn run_stream<F: FnMut(&str)>(mut cmd: Command, mut on_line: F) -> std::io::Result<bool> {
     cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     hide_console(&mut cmd);
@@ -228,12 +266,8 @@ pub fn run_stream<F: FnMut(&str)>(mut cmd: Command, mut on_line: F) -> std::io::
     // baca stderr di thread terpisah, kirim lewat channel
     let (tx, rx) = std::sync::mpsc::channel::<String>();
     let txe = tx.clone();
-    let he = std::thread::spawn(move || {
-        for line in BufReader::new(stderr).lines().map_while(Result::ok) { let _ = txe.send(line); }
-    });
-    let ho = std::thread::spawn(move || {
-        for line in BufReader::new(stdout).lines().map_while(Result::ok) { let _ = tx.send(line); }
-    });
+    let he = std::thread::spawn(move || split_lines(stderr, |l| { let _ = txe.send(l); }));
+    let ho = std::thread::spawn(move || split_lines(stdout, |l| { let _ = tx.send(l); }));
     // kuras channel sampai kedua thread selesai
     drop(he); // biar tx asli yang dipegang thread; kita cukup terima dari rx
     let _ = ho; // thread hidup selama pipa terbuka
@@ -247,10 +281,10 @@ pub fn build<F: FnMut(&str)>(board: &str, workdir: &Path, mut on_line: F) -> std
     if let Some((fqbn, sketch)) = board_arduino(board) {
         let cli = locate_tool("arduino-cli")
             .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "arduino-cli tidak ditemukan (pasang arduino-cli, atau Arduino IDE 2.x)"))?;
-        on_line(&format!("$ arduino-cli compile --fqbn {} arduino/{}", fqbn, sketch));
+        on_line(&format!("$ arduino-cli compile --verbose --fqbn {} arduino/{}", fqbn, sketch));
         let mut c = Command::new(cli);
-        c.current_dir(workdir).args(["compile", "--fqbn", fqbn, &format!("arduino/{}", sketch)]);
-        run_stream(c, on_line)
+        c.current_dir(workdir).args(["compile", "--verbose", "--fqbn", fqbn, &format!("arduino/{}", sketch)]);
+        run_stream(c, |l| { if let Some(x) = tidy_compile_line(l) { on_line(&x); } })
     } else if is_linux_board(board) {
         let make = locate_tool("make")
             .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "make tidak ditemukan di PATH"))?;
@@ -274,4 +308,23 @@ pub fn flash<F: FnMut(&str)>(board: &str, port: &str, workdir: &Path, mut on_lin
     let mut c = Command::new(cli);
     c.current_dir(workdir).args(["upload", "-p", port, "--fqbn", fqbn, &format!("arduino/{}", sketch)]);
     run_stream(c, on_line)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ringkas_kompiler() {
+        let long = format!("\"C:\\\\x\\\\xtensa-esp32s3-elf-g++\" {} -c \"C:\\\\w\\\\src\\\\tiny.cpp\" -o \"C:\\\\Temp\\\\sketch\\\\src\\\\tiny.cpp.o\"", "-DX ".repeat(80));
+        assert_eq!(tidy_compile_line(&long).unwrap(), "  cc tiny.cpp");
+        assert_eq!(tidy_compile_line("Using previously compiled file: /tmp/core/a.c.o").unwrap(), "  ok a.c");
+        assert_eq!(tidy_compile_line("Compiling sketch...").unwrap(), "Compiling sketch...");
+        assert!(tidy_compile_line("   ").is_none());
+    }
+    #[test]
+    fn pisah_cr() {
+        let mut v = Vec::new();
+        split_lines(&b"Writing 10%\rWriting 20.5%\r\nDone\n"[..], |l| v.push(l));
+        assert_eq!(v, ["Writing 10%", "Writing 20.5%", "Done"]);
+    }
 }

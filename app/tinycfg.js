@@ -50,7 +50,7 @@ var BOARDS = {
     notes: { 38: "LED RGB di board v1.1", 17: "radar LD2450 bawaan", 18: "radar LD2450 bawaan" },
     builtin: { 48: "LED RGB WS2812" },
     i2c: { sda: [8], scl: [9], any: true },
-    fqbn: "esp32:esp32:esp32s3:PSRAM=opi,FlashMode=opi,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=cdc,DebugLevel=none",
+    fqbn: "esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=default,DebugLevel=none",
     support: { inmp441: "exp", pcm5102: "ok", camera: "no", ld2450: "ok", buzzer: "ok", ws2812: "ok" }
   },
   stm32h562: {
