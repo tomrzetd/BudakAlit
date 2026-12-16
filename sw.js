@@ -4,7 +4,7 @@
  * - Aplikasi desktop (Tauri): service worker tidak dipakai; registrasi & cache yang tersisa dibersihkan.
  * Ganti VER setiap rilis.
  */
-const VER = "budakalit-r9";
+const VER = "budakalit-r10";
 const IS_APP = self.location.protocol === "tauri:" || /(^|\.)tauri\.localhost$/.test(self.location.hostname);
 
 if (IS_APP) {
@@ -18,7 +18,7 @@ if (IS_APP) {
   });
 } else {
   const CORE = [
-    "./", "index.html", "nano.html", "perintah.html", "manifest.webmanifest",
+    "./", "index.html", "nano.html", "edge.html", "perintah.html", "manifest.webmanifest",
     "app/nano.js", "app/tinycfg.js", "app/exporter.js", "app/gen_assets.js", "app/art.js", "app/view2d.js", "app/desktop.js",
     "vendor/rangkai_art.js", "vendor/fflate.min.js",
     "core/budakalit.pack", "core/budakalit-nano.pack", "core/budakalit-stm-tg.pack",

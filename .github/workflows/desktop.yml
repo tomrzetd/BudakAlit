@@ -29,7 +29,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p desktop/frontend
-          cp -r index.html nano.html perintah.html manifest.webmanifest sw.js app vendor core docs desktop/frontend/
+          cp -r index.html nano.html edge.html perintah.html manifest.webmanifest sw.js app vendor core docs desktop/frontend/
 
       - name: Set version from tag
         if: github.ref_type == 'tag'
