@@ -24,20 +24,6 @@ Tiga cara memakai, dari satu konfigurator yang sama:
 4. Klik **Ekspor .zip** → modal QRIS dukungan → **Lanjut ekspor .zip** (donasi sukarela; tanpa pembayaran pun bisa lanjut). Nano dan Edge mendukung dialog Simpan di desktop, serta picker browser yang tersedia / unduhan standar di browser lain. Untuk Tiny3, hasilnya `budakalit_<board>_<waktu>.zip` berisi sumber + model + konfigurasi build. Untuk Nano/Edge, hasilnya ZIP BN1 khusus board, tanpa bobot model.
 5. Ekstrak. Untuk ekspor Tiny3 MCU, ikuti skrip build di ZIP (`build.bat` / `build.sh`) atau Arduino IDE. Pada profil Tiny3 yang didukung bridge desktop, gunakan **🛠 Build & Flash**. Untuk Orange Pi / Jetson salin folder ke board dan ikuti `BUILD.txt`/Makefile; untuk BN1 Nano / Edge, ikuti `BUILD.txt` dari ekspor (toolchain board terpisah). Belum semua target BN1 memiliki build/flash satu klik di desktop.
 
-### Desktop: build dan distribusi
-
-Aplikasi Tauri ditujukan untuk **PC Windows x86_64 dan Linux x86_64** (bukan installer yang dijalankan pada MCU atau semua SBC). Runtime di board adalah hasil ekspor yang berbeda.
-
-| Pemicu [Desktop build](https://github.com/tomrzetd/BudakAlit/actions/workflows/desktop.yml) | Hasil |
-|---|---|
-| Pull request / push ke `main` yang mengubah frontend, paket, dokumentasi terbundel, tes atau kode desktop | Build Windows + Linux, artefak preview di Actions; tidak menerbitkan Release |
-| Run workflow (manual) | Artefak preview di Actions |
-| Push tag versi `vX.Y.Z` | Build kedua OS; baru setelah keduanya lolos, terbitkan installer Windows, EXE portable, AppImage dan DEB ke Releases |
-
-Unduh artefak preview dari halaman run Actions (login GitHub; artefak memiliki masa simpan). Preview menggunakan versi tag terdekat jika ada, jadi identifikasi build dengan commit/run ID, bukan hanya nomor versi. Rilis stabil tetap dikelola lewat tag; squash merge tidak otomatis membuat rilis publik.
-
-Build aplikasi desktop dari source: pasang Node.js 22, Rust stable dan `cargo install tauri-cli --version "^2" --locked`, serta prasyarat [Tauri v2](https://v2.tauri.app/start/prerequisites/). Windows membutuhkan MSVC/Windows SDK dan WebView2; Linux membutuhkan WebKitGTK 4.1, GTK 3, librsvg, patchelf dan dependensi distro (lihat workflow). Dari folder `desktop`, jalankan `npm run build` (atau `npm run dev`). Perintah ini menyiapkan frontend beserta ketiga paket runtime yang sama dengan CI. Toolchain Arduino/Linux untuk firmware tidak dibundel di installer.
-
 ## Kenapa model bahasa bisa muat di mikrokontroler?
 
 Bagian ini berlaku untuk **runtime Tiny3**, bukan BN1. LLM besar umumnya membutuhkan sumber daya jauh lebih besar. BudakAlit memilih jalan lain: **kecilkan modelnya, dan jangan paksa model menghafal yang bisa dihitung atau dicari.**
