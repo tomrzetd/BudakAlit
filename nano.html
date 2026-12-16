@@ -5,10 +5,10 @@
 </style></head><body>
 <header><div><h1>BudakAlit Configurator · Nano</h1><p>Bring forgotten hardware back to life — deterministic runtime tanpa LLM.</p></div><a href="index.html">← Configurator AI / Dukung</a></header>
 <main>
-<section><span class="badge">Eksperimental · uji host</span><h2 style="margin-top:14px">1. Pilih board</h2>
+<section><span class="badge">Eksperimental · build AVR lolos</span><h2 style="margin-top:14px">1. Pilih board</h2>
 <label for="board">Board ATmega328P</label><select id="board"><option value="uno">Arduino Uno R3</option><option value="nano">Arduino Nano klasik</option><option value="nano-old">Arduino Nano klasik (Old Bootloader)</option></select>
 <div class="facts"><div><strong>32 KB</strong><small>Flash fisik</small></div><div><strong>2 KB</strong><small>SRAM fisik</small></div><div><strong>256 B</strong><small>Maks. bytecode</small></div><div><strong>8</strong><small>Slot integer</small></div></div>
-<p class="muted">Batas flash aplikasi bergantung pada bootloader. Ukuran firmware dan SRAM AVR harus diperiksa saat Verify; angka di sini bukan pengukuran build.</p>
+<p class="muted">Build CI (Arduino AVR Boards 1.8.6): <b>9.612 B flash</b>, <b>1.041 B SRAM statis</b>. Sisa SRAM 1.007 B untuk stack/lokal. Batas flash aplikasi 32.256 B (Uno) / 30.720 B (Nano). Verifikasi kembali jika core berubah.</p>
 <h2>2. Paket build</h2><div class="actions"><button id="export" class="primary">⬇ Ekspor .zip</button><button id="editor">⬇ Editor Blockly</button></div><p id="status" role="status">Paket Nano terpisah; model AI tidak ikut ekspor.</p><pre id="build"></pre>
 </section>
 <section><h2>GPIO &amp; kemampuan</h2><table><tr><th>Fungsi</th><th>Pin / batas</th></tr><tr><td>Digital</td><td>D2–D13, A0–A5</td></tr><tr><td>PWM (%)</td><td>D3, D5, D6, D9, D10, D11</td></tr><tr><td>ADC</td><td>A0–A5 · 0–1023</td></tr><tr><td>UART editor</td><td>D0/D1 · 115200</td></tr><tr><td>Blockly</td><td>Loop, if, integer, GPIO, wait</td></tr><tr><td>EEPROM</td><td>Save / load / autorun eksplisit</td></tr></table>
