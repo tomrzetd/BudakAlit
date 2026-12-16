@@ -334,7 +334,7 @@ function check(cfg) {
     if (m === "esp8266" && board !== "stm32h562") add("error", "Jembatan ESP8266 hanya untuk STM32H562 (board ini sudah punya Wi-Fi).", "Lepas modul jembatan.");
     else if (m === "telegram" && board === "stm32h562") {
       if (cfg.modules.indexOf("esp8266") < 0) add("error", "Telegram STM32 membutuhkan jembatan ESP8266.", "Pilih modul Jembatan Wi-Fi ESP8266.");
-      else add("warn", "Telegram via ESP8266 eksperimental: TLS dan bot di ESP; perkiraan STM32 8 KB flash / 3 KB RAM belum diukur.", "Uji kedua firmware; mode STA saja, editor Blockly lewat USB.");
+      else add("warn", "Telegram via ESP8266 eksperimental: TLS dan bot di ESP; perkiraan STM32 8 KB flash / 3 KB RAM belum diukur.", "Uji kedua firmware; optimasi STM32 Smallest (-Os), mode STA saja, editor Blockly lewat USB.");
     }
     else if (sup === "no") add("error", MODULES[m].name + " tidak didukung di " + b.name + ".",
       ({ inmp441: "AI Suara: pakai ESP32-P4 atau Linux.", pcm5102: "DAC: pakai ESP32/Pico.", camera: "Kamera hanya ESP32-P4." })[m] || "Lepas modul ini.");
@@ -513,6 +513,7 @@ function flags(cfg) { return Object.keys(FEATURES).filter(function (k) { return 
 function fqbn(cfg) {
   var b = BOARDS[cfg.board], f = b.fqbn || "";
   if (b.fmt === "pico" && cfg.modules.indexOf("ds4") >= 0) f += ",ipbtstack=ipv4btcble";
+  if (b.fmt === "stm" && cfg.modules.indexOf("telegram") >= 0) f = f.replace("opt=o3std","opt=osstd");
   return f;
 }
 

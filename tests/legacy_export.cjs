@@ -10,7 +10,7 @@ for(const board of ["uno","nano","nano-old","ch592f","bk7238","jl6965a","edison"
 (async()=>{
  const cfg=TinyCfg.default_cfg("stm32h562");cfg.features.quran=false;cfg.features.evolusi=false;cfg.features.canvas=false;
  cfg.modules=["telegram"];assert(!TinyCfg.check(cfg).ok);
- cfg.modules=["esp8266","telegram"];assert(TinyCfg.check(cfg).ok);
+ cfg.modules=["esp8266","telegram"];assert(TinyCfg.check(cfg).ok);assert(TinyCfg.fqbn(cfg).includes("opt=osstd"));
  const result=await Exporter.makeZipBytes(cfg),files=ff.unzipSync(result.bytes),get=p=>files[result.name+"/"+p];
  assert(get("docs/STM32_TELEGRAM.md"));
  assert(ff.strFromU8(get("arduino/BudakAlit_STM32/config_local.h")).includes("#define TG_BRIDGE_ENABLE 1"));
