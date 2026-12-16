@@ -39,7 +39,7 @@ jobs:
           node tests/legacy_export.cjs /tmp/gw
           URL=https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json
           arduino-cli core update-index --additional-urls "$URL"
-          arduino-cli core install STMicroelectronics:stm32 --additional-urls "$URL"
+          arduino-cli core install STMicroelectronics:stm32@3.1.0 --additional-urls "$URL"
           arduino-cli compile --warnings all --fqbn STMicroelectronics:stm32:GenH5:pnum=WEACT_H562RG,usb=CDCgen,opt=o3std,upload_method=dfuMethod /tmp/gw/arduino/BudakAlit_STM32
   bk7238-libretiny:
     runs-on: ubuntu-latest
@@ -54,7 +54,7 @@ jobs:
           cd /tmp/ba/arduino/BudakAlit_Portable
           pio run
   linux-cross:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - run: |

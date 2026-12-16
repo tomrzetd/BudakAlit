@@ -79,9 +79,9 @@ function selectFor(pack, cfg) {
 function makeZipBytes(cfg) {
   var gen = root.TinyCfg.generate(cfg);
   if (!gen.ok) throw new Error("Masih ada error: perbaiki dulu di panel Pemeriksaan.");
-  return Promise.all([loadPack(), cfg.board === "stm32h562" && cfg.modules.indexOf("telegram") >= 0 ? gatewayOverlay() : Promise.resolve(null)]).then(function (parts) {
+  return Promise.all([loadPack(), cfg.board === "stm32h562" && cfg.modules.indexOf("esp8266") >= 0 ? gatewayOverlay() : Promise.resolve(null)]).then(function (parts) {
     var picked = selectFor(parts[0], cfg);
-    if(parts[1]) Object.keys(parts[1]).forEach(function(rel){picked[rel]=parts[1][rel];});
+    if(parts[1]) Object.keys(parts[1]).forEach(function(rel){if(cfg.modules.indexOf("telegram") >= 0 || rel === "arduino/BudakAlit_STM32/BudakAlit_STM32.ino")picked[rel]=parts[1][rel];});
     Object.keys(gen.files).forEach(function (rel) { picked[rel] = fflate.strToU8(gen.files[rel]); });
     var name = "budakalit_" + cfg.board + "_" + stamp();
     var tree = {};
