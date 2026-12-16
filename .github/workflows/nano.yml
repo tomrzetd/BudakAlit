@@ -1,0 +1,28 @@
+name: Nano runtime tests
+on:
+  pull_request:
+    paths: ["core/budakalit-nano.pack", "tools/pack_nano.py", "nano.html", "app/nano.js", ".github/workflows/nano.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-and-avr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and test runtime
+        run: |
+          python3 tools/pack_nano.py unpack --output /tmp/budakalit-nano
+          ASAN_OPTIONS=detect_leaks=0 sh /tmp/budakalit-nano/tests/run_host.sh
+          python3 tools/pack_nano.py pack --src /tmp/budakalit-nano --output /tmp/nano-repacked.pack
+          python3 tools/pack_nano.py unpack --pack /tmp/nano-repacked.pack --output /tmp/nano-repacked
+          diff -r /tmp/budakalit-nano /tmp/nano-repacked
+          node --check app/nano.js
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install AVR core and compile
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr@1.8.6
+          for board in arduino:avr:uno arduino:avr:nano:cpu=atmega328 arduino:avr:nano:cpu=atmega328old; do
+            arduino-cli compile --warnings all --fqbn "$board" /tmp/budakalit-nano/arduino/BudakAlit_Nano
+          done

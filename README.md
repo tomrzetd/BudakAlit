@@ -160,3 +160,10 @@ Dibuat oleh: `rizalabdurrahman05@guru.smp.belajar.id`
 Repo ini **belum memakai lisensi terbuka**. Sumber BudakAlit (mesin Tiny, model, blok, rute fakta) adalah hak cipta pembuat dan disediakan untuk **dicoba dan dipelajari**, bukan untuk dipakai ulang atau didistribusikan ulang di luar itu. Bila ingin memakai ulang atau mengembangkan, silakan **hubungi pembuat lebih dulu**. Rencananya seluruh sumber akan dibuka setelah proyek balik modal. Lihat [`LICENSE`](LICENSE).
 
 Komponen pihak ketiga tetap pada lisensinya masing‑masing (fflate — MIT; aset gambar dari PILAR Rangkai Lab — MIT).
+
+
+## BudakAlit Nano (eksperimental)
+
+Profil tanpa LLM untuk Arduino Uno / Nano klasik ATmega328P: buka **[Nano / AVR](nano.html)** dari Configurator. Bytecode BN1 dieksekusi langsung di MCU, dengan CLI GPIO/PWM/ADC, Blockly offline, validasi CRC saat upload dan opsi EEPROM autorun. Paket model utama tidak berubah; Nano memakai `core/budakalit-nano.pack` terpisah.
+
+Status: uji VM/port mock/kompiler host; build AVR dan board fisik harus diverifikasi. Firmware Nano bukan port TB1 lengkap. CH592F, BK7238, JL AC6965A, Intel Edison dan VoCore merupakan roadmap, belum didukung. Untuk maintenance paket: `python tools/pack_nano.py unpack --output nano-src`, edit sumber, lalu `python tools/pack_nano.py pack --src nano-src`. Blockly standalone dihasilkan ulang dari editor utama dengan vendor yang sama.
