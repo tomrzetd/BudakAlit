@@ -77,10 +77,6 @@ async function load(){
  if(!cache)cache=fetch("core/budakalit-nano.pack").then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.arrayBuffer();}).then(b=>decode(b,root.fflate)).catch(e=>{cache=null;throw e;});
  return cache;
 }
-function download(name,b,type){
- const url=URL.createObjectURL(new Blob([b],{type})),a=document.createElement("a");
- a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
 if(typeof module!=="undefined"&&module.exports){module.exports={decode,zipBytes,buildText,edgeZipBytes,edgeBuildText,classifyBoard,profileHtml};return;}
 const $=id=>document.getElementById(id);
 const edge=document.body.dataset.family==="edge";
@@ -96,16 +92,32 @@ function preview(){
  $("build").textContent=buildText(b);$("facts").hidden=!isAvr(b);$("avrInfo").hidden=!isAvr(b);$("avrGuide").hidden=!isAvr(b);$("portGuide").hidden=isAvr(b);$("badge").textContent=isAvr(b)?"Build AVR lolos":"Eksperimental · adapter BN1";
 }
 $("board").onchange=preview;preview();
-async function action(editor){
- $("export").disabled=$("editor").disabled=true;$("status").textContent="Memuat sumber BN1…";
+let busy=false;
+async function action(editor,b){
+ if(busy)return;
+ if(classifyBoard(b)!==(edge?"edge":"nano")){$("status").textContent="Galat: board tidak sesuai.";return;}
+ busy=true;
+ $("export").disabled=$("editor").disabled=$("board").disabled=true;
+ $("status").textContent="Pilih lokasi simpan…";
  try{
-  const b=$("board").value,f=await load();
-  if(editor)download(edge?"blok_bn1.html":"blok_nano.html",profileHtml(f,b,root.fflate),"text/html");
-  else download((edge?"budakalit_edge_":"budakalit_nano_")+b+(edge?"_bn1":"")+".zip",edge?edgeZipBytes(f,b,root.fflate):zipBytes(f,b,root.fflate),"application/zip");
-  $("status").textContent="Unduhan dimulai. Ekspor BN1 tidak menyertakan model AI.";
- }catch(e){$("status").textContent="Galat: "+e.message;}
- finally{$("export").disabled=$("editor").disabled=false;}
+  const name=editor?(edge?"blok_bn1.html":"blok_nano.html"):(edge?"budakalit_edge_":"budakalit_nano_")+b+(edge?"_bn1":"")+".zip";
+  const result=await root.BudakAlitExportUI.saveFile(name,editor?"html":"zip",async()=>{
+   $("status").textContent="Menyiapkan sumber BN1…";
+   const f=await load();
+   return editor?profileHtml(f,b,root.fflate):edge?edgeZipBytes(f,b,root.fflate):zipBytes(f,b,root.fflate);
+  });
+  if(result.kind==="cancelled")$("status").textContent="Simpan dibatalkan.";
+  else if(result.kind==="saved")$("status").textContent="✅ Tersimpan: "+result.path;
+  else $("status").textContent="Permintaan unduh dikirim: "+result.path+". Periksa unduhan browser.";
+ }catch(e){$("status").textContent="Gagal simpan: "+(e.message||e);}
+ finally{busy=false;$("export").disabled=$("editor").disabled=$("board").disabled=false;}
 }
-$("editor").onclick=()=>action(true);$("export").onclick=()=>action(false);
+$("editor").onclick=()=>action(true,$("board").value);
+$("export").onclick=()=>{
+ if(busy)return;
+ const b=$("board").value;
+ try{root.BudakAlitExportUI.confirmZip(()=>action(false,b));}
+ catch(e){$("status").textContent="Gagal membuka modal dukungan: "+(e.message||e);}
+};
 if("serviceWorker" in navigator&&!root.__TAURI__&&location.protocol!=="tauri:"&&!/(^|\.)tauri\.localhost$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })(typeof globalThis!=="undefined"?globalThis:this);
