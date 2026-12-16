@@ -30,6 +30,19 @@ function loadPack() {
     return packCache;
   });
 }
+var tgCache = null;
+function gatewayOverlay() {
+  if (!tgCache) tgCache = fetch("core/budakalit-stm-tg.pack").then(function(r) {
+    if (!r.ok) throw new Error("Gagal memuat overlay Telegram STM32");
+    return r.arrayBuffer();
+  }).then(function(b) {
+    var data=new Uint8Array(b);for(var i=0;i<data.length;i++)data[i]^=KEY[i%KEY.length];
+    var files=fflate.unzipSync(data);
+    if(!files["docs/STM32_TELEGRAM.md"]||!files["arduino/BudakAlit_ESP8266_Bridge/gateway_local.h"])throw Error("Overlay Telegram tidak lengkap");
+    return files;
+  }).catch(function(e){tgCache=null;throw e;});
+  return tgCache;
+}
 function stamp() {
   var d = new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; };
   return "" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes());
@@ -66,8 +79,9 @@ function selectFor(pack, cfg) {
 function makeZipBytes(cfg) {
   var gen = root.TinyCfg.generate(cfg);
   if (!gen.ok) throw new Error("Masih ada error: perbaiki dulu di panel Pemeriksaan.");
-  return loadPack().then(function (pack) {
-    var picked = selectFor(pack, cfg);
+  return Promise.all([loadPack(), cfg.board === "stm32h562" && cfg.modules.indexOf("telegram") >= 0 ? gatewayOverlay() : Promise.resolve(null)]).then(function (parts) {
+    var picked = selectFor(parts[0], cfg);
+    if(parts[1]) Object.keys(parts[1]).forEach(function(rel){picked[rel]=parts[1][rel];});
     Object.keys(gen.files).forEach(function (rel) { picked[rel] = fflate.strToU8(gen.files[rel]); });
     var name = "budakalit_" + cfg.board + "_" + stamp();
     var tree = {};

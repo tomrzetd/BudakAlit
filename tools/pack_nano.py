@@ -34,7 +34,7 @@ def renderer(src, main_pack):
 def pack(src, dest, main_pack):
     src=Path(src);dest=Path(dest)
     html=renderer(src,main_pack)
-    paths=sorted(p for p in src.rglob("*") if p.is_file() and p.relative_to(src).parts[0] in ("arduino","web","docs","tests") and not any(x in p.relative_to(src).parts for x in ("__pycache__","build",".git")) and p.suffix in (".ino",".c",".h",".cpp",".html",".js",".md",".sh"))
+    paths=sorted(p for p in src.rglob("*") if p.is_file() and p.relative_to(src).parts[0] in ("arduino","web","docs","tests","linux") and not any(x in p.relative_to(src).parts for x in ("__pycache__","build",".git")) and (p.suffix in (".ino",".c",".h",".cpp",".html",".js",".md",".sh",".ini") or p.name=="Makefile"))
     required={"arduino/BudakAlit_Nano/BudakAlit_Nano.ino","arduino/BudakAlit_Nano/nano_vm.c","arduino/BudakAlit_Nano/nano_vm.h","docs/NANO.md","web/nano_compiler.js","web/nano_editor.js","web/nano_editor.template.html"}
     if not required.issubset({p.relative_to(src).as_posix() for p in paths}):
         raise ValueError("Incomplete Nano source tree")
