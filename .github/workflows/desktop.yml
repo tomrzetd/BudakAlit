@@ -74,9 +74,23 @@ jobs:
         run: |
           node tests/edge_export.cjs
           node tests/legacy_export.cjs
-          for f in index.html nano.html edge.html perintah.html manifest.webmanifest sw.js core/budakalit.pack core/budakalit-nano.pack core/budakalit-stm-tg.pack; do
+          node tests/export_ui.cjs
+          for f in index.html nano.html edge.html perintah.html manifest.webmanifest sw.js app/export-ui.js docs/gambar/qris-dukungan.png core/budakalit.pack core/budakalit-nano.pack core/budakalit-stm-tg.pack; do
             cmp "$f" "desktop/frontend/$f"
           done
+
+      - name: Browser export UI smoke test
+        if: matrix.os == 'ubuntu-22.04'
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ba-browser-test" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/ba-browser-test/node_modules"
+          if command -v google-chrome >/dev/null; then
+            export BA_BROWSER_EXECUTABLE="$(command -v google-chrome)"
+          else
+            node "$NODE_PATH/playwright/cli.js" install --with-deps chromium
+          fi
+          node tests/export_browser.cjs
 
       - name: Set version from tag (preview uses nearest release tag)
         shell: bash

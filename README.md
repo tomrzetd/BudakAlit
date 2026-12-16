@@ -21,7 +21,7 @@ Tiga cara memakai, dari satu konfigurator yang sama:
 1. Buka konfigurator lewat salah satu cara di atas (web / PWA / desktop). Pilih keluarga **AI / Tiny3**, **[Nano / MCU](nano.html)**, atau **[Edge Linux](edge.html)** sesuai matriks di bawah.
 2. Untuk Tiny3: **pilih board** → **centang modul/sensor** → pin dibagi otomatis, bentrok & memori dicek langsung.
 3. Buka tab **🔌 Papan Rangkai** untuk melihat kabel pin bergaya *breadboard* dan memindah‑mindah komponen.
-4. Klik **Ekspor .zip**. Kamu dapat `budakalit_<board>_<waktu>.zip` berisi sketch lengkap + model + `config_local.h` + skrip build.
+4. Klik **Ekspor .zip** → modal QRIS dukungan → **Lanjut ekspor .zip** (donasi sukarela; tanpa pembayaran pun bisa lanjut). Nano dan Edge mendukung dialog Simpan di desktop, serta picker browser yang tersedia / unduhan standar di browser lain. Untuk Tiny3, hasilnya `budakalit_<board>_<waktu>.zip` berisi sumber + model + konfigurasi build. Untuk Nano/Edge, hasilnya ZIP BN1 khusus board, tanpa bobot model.
 5. Ekstrak. Untuk ekspor Tiny3 MCU, ikuti skrip build di ZIP (`build.bat` / `build.sh`) atau Arduino IDE. Pada profil Tiny3 yang didukung bridge desktop, gunakan **🛠 Build & Flash**. Untuk Orange Pi / Jetson salin folder ke board dan ikuti `BUILD.txt`/Makefile; untuk BN1 Nano / Edge, ikuti `BUILD.txt` dari ekspor (toolchain board terpisah). Belum semua target BN1 memiliki build/flash satu klik di desktop.
 
 ### Desktop: build dan distribusi
