@@ -24,7 +24,7 @@ assert(edge.includes('value="edison"')&&edge.includes('value="vocore"'));
 assert(edge.includes("Tiny3 S/M · AI")&&edge.includes("Port dan benchmark belum tersedia"));
 assert(main.includes("edge.html?board=edison")&&main.includes("edge.html?board=vocore")&&main.includes("button.bd[data-b]"));
 assert(edge.includes("index.html?board=opi_lite2")&&edge.includes("index.html?board=jetson_tk1"));
-assert(read("sw.js").includes('"edge.html"'));assert(read(".github/workflows/desktop.yml").includes("nano.html edge.html"));
+assert(read("sw.js").includes('"edge.html"'));const prepare=JSON.parse(read("desktop/package.json")).scripts.frontend;assert(prepare.includes("'nano.html'")&&prepare.includes("'edge.html'"));assert(read(".github/workflows/desktop.yml").includes("npm --prefix desktop run frontend"));
 // Execute UI initialization without real browser; verify selected card and old deep-link redirect.
 function init(family,query){
  const ids={};let redirect=null;

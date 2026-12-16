@@ -1,10 +1,10 @@
-<p align="center"><b>BudakAlit</b> — mesin AI mungil <i>"Tiny Machine Learning"</i> + blok pemrograman <i>realtime</i> untuk mikrokontroler.</p>
+<p align="center"><b>BudakAlit</b> — mesin AI mungil <i>"Tiny Machine Learning"</i> + blok pemrograman <i>realtime</i> untuk MCU dan SBC/Linux.</p>
 
 ---
 
-**BudakAlit** ("budak alit" = anak kecil, dalam bahasa Sunda) adalah sebuah model bahasa mungil yang benar‑benar **berjalan di dalam mikrokontroler** — tanpa internet, tanpa cloud, tanpa GPU — ditambah kanvas **blok pemrograman realtime** supaya anak bisa menyalakan LED, membaca sensor, menggerakkan motor, dan "ngobrol" dengan papannya sendiri.
+**BudakAlit** ("budak alit" = anak kecil, dalam bahasa Sunda) adalah platform **AI mungil + pemrograman blok langsung di perangkat**. Tujuannya bukan memaksakan LLM ke semua chip, melainkan membangunkan board baru maupun lawas sesuai sumber dayanya: model bahasa Tiny3 pada MCU/SBC yang mampu, dan runtime deterministik BN1 pada perangkat yang lebih terbatas. Inferensi lokal dan eksekusi blok tidak memerlukan cloud atau GPU; fitur jaringan seperti Telegram memerlukan internet.
 
-Repo ini berisi **konfigurator**‑nya: sebuah halaman web yang jalan di browser (atau GitHub Pages) untuk memilih board, mencolok modul, membagi pin otomatis, memeriksa bentrok & memori, lalu **mengekspor seluruh sumber build** yang tinggal kamu *compile* di komputermu.
+Repo ini berisi **konfigurator** untuk memilih board dan runtime, mengatur modul/pin pada profil Tiny3, memeriksa konflik dan perkiraan memori, lalu **mengekspor sumber build**. Profil BN1 mengekspor runtime C/Arduino dan editor Blockly yang lebih ringan; bukan firmware Tiny3 yang diperkecil secara otomatis.
 
 > Konfigurator jalan **tanpa Python**. Yang perlu kamu punya hanya browser untuk menata, dan *toolchain* build (arduino‑cli / Arduino IDE untuk MCU, atau gcc untuk board Linux) saat hendak memasang ke perangkat.
 
@@ -18,19 +18,33 @@ Tiga cara memakai, dari satu konfigurator yang sama:
 
 ### Alur konfigurator
 
-1. Buka konfigurator lewat salah satu cara di atas (web / PWA / desktop).
-2. **Pilih board** → **centang modul/sensor** → pin dibagi otomatis, bentrok & memori dicek langsung.
+1. Buka konfigurator lewat salah satu cara di atas (web / PWA / desktop). Pilih keluarga **AI / Tiny3**, **[Nano / MCU](nano.html)**, atau **[Edge Linux](edge.html)** sesuai matriks di bawah.
+2. Untuk Tiny3: **pilih board** → **centang modul/sensor** → pin dibagi otomatis, bentrok & memori dicek langsung.
 3. Buka tab **🔌 Papan Rangkai** untuk melihat kabel pin bergaya *breadboard* dan memindah‑mindah komponen.
 4. Klik **Ekspor .zip**. Kamu dapat `budakalit_<board>_<waktu>.zip` berisi sketch lengkap + model + `config_local.h` + skrip build.
-5. Ekstrak, lalu `build.bat COM8` (Windows) / `sh build.sh /dev/ttyACM0` (Linux/Mac), atau buka sketch‑nya di **Arduino IDE**. Untuk board Linux (Orange Pi / Jetson): salin folder ke board lalu `sh build.sh`. *(Atau pakai aplikasi desktop: tombol **🛠 Build & Flash** melakukan ini untukmu.)*
+5. Ekstrak. Untuk ekspor Tiny3 MCU, ikuti skrip build di ZIP (`build.bat` / `build.sh`) atau Arduino IDE. Pada profil Tiny3 yang didukung bridge desktop, gunakan **🛠 Build & Flash**. Untuk Orange Pi / Jetson salin folder ke board dan ikuti `BUILD.txt`/Makefile; untuk BN1 Nano / Edge, ikuti `BUILD.txt` dari ekspor (toolchain board terpisah). Belum semua target BN1 memiliki build/flash satu klik di desktop.
+
+### Desktop: build dan distribusi
+
+Aplikasi Tauri ditujukan untuk **PC Windows x86_64 dan Linux x86_64** (bukan installer yang dijalankan pada MCU atau semua SBC). Runtime di board adalah hasil ekspor yang berbeda.
+
+| Pemicu [Desktop build](https://github.com/tomrzetd/BudakAlit/actions/workflows/desktop.yml) | Hasil |
+|---|---|
+| Pull request / push ke `main` yang mengubah frontend, paket, dokumentasi terbundel, tes atau kode desktop | Build Windows + Linux, artefak preview di Actions; tidak menerbitkan Release |
+| Run workflow (manual) | Artefak preview di Actions |
+| Push tag versi `vX.Y.Z` | Build kedua OS; baru setelah keduanya lolos, terbitkan installer Windows, EXE portable, AppImage dan DEB ke Releases |
+
+Unduh artefak preview dari halaman run Actions (login GitHub; artefak memiliki masa simpan). Preview menggunakan versi tag terdekat jika ada, jadi identifikasi build dengan commit/run ID, bukan hanya nomor versi. Rilis stabil tetap dikelola lewat tag; squash merge tidak otomatis membuat rilis publik.
+
+Build aplikasi desktop dari source: pasang Node.js 22, Rust stable dan `cargo install tauri-cli --version "^2" --locked`, serta prasyarat [Tauri v2](https://v2.tauri.app/start/prerequisites/). Windows membutuhkan MSVC/Windows SDK dan WebView2; Linux membutuhkan WebKitGTK 4.1, GTK 3, librsvg, patchelf dan dependensi distro (lihat workflow). Dari folder `desktop`, jalankan `npm run build` (atau `npm run dev`). Perintah ini menyiapkan frontend beserta ketiga paket runtime yang sama dengan CI. Toolchain Arduino/Linux untuk firmware tidak dibundel di installer.
 
 ## Kenapa model bahasa bisa muat di mikrokontroler?
 
-LLM besar butuh belasan gigabyte. BudakAlit memilih jalan lain: **kecilkan modelnya, dan jangan paksa model menghafal yang bisa dihitung atau dicari.**
+Bagian ini berlaku untuk **runtime Tiny3**, bukan BN1. LLM besar umumnya membutuhkan sumber daya jauh lebih besar. BudakAlit memilih jalan lain: **kecilkan modelnya, dan jangan paksa model menghafal yang bisa dihitung atau dicari.**
 
 - **Model mungil format `TNY3`.** Bobot disimpan sebagai berkas biner teraligned yang dibaca **langsung dari flash** (sebagai array C di Arduino, atau `.BIN` di Linux). Ukurannya hanya **±1,1 MB (model M)** atau **±700 KB (model S)** — cukup untuk flash MCU biasa.
-- **Inferensi murni C, arena statis.** Tidak ada OS, tidak ada *heap* besar, tidak ada *framework*. Jalan di **arena memori tetap** (mis. ±192 KB di STM32), jadi bisa hidup berdampingan dengan LCD, Wi‑Fi, dan sensor di RAM yang sempit.
-- **Router deterministik — inovasi inti.** Sebelum model bahasa dipakai, pertanyaan dilewatkan ke penjawab **pasti** dulu. Model kecil tidak perlu "menghafal" dunia (dan tidak berhalusinasi soal fakta), karena hal‑hal yang bisa dipastikan ditangani aturan:
+- **Inferensi murni C, arena statis.** Pada MCU tidak memerlukan OS tambahan atau framework ML besar; pada SBC berjalan sebagai program Linux. Inferensi memakai **arena memori tetap** (mis. ±192 KB di STM32), jadi bisa hidup berdampingan dengan LCD, Wi‑Fi, dan sensor di RAM yang sempit.
+- **Router deterministik — inovasi inti.** Sebelum model bahasa dipakai, pertanyaan dilewatkan ke penjawab **pasti** dulu. Model kecil tidak perlu "menghafal" semua fakta; rute yang cocok ditangani oleh aturan/data kurasi, bukan generasi model. Keduanya tetap bergantung pada cakupan, data dan implementasi:
   - 🧮 **Matematika** — dihitung, bukan ditebak.
   - 🧪 **Fisika · Biologi · Kimia** — rute pengetahuan pasti dari kamus fakta kurikulum.
   - 🌍 **Pengetahuan umum** & 🪪 identitas ("siapa BudakAlit").
@@ -40,15 +54,15 @@ LLM besar butuh belasan gigabyte. BudakAlit memilih jalan lain: **kecilkan model
   Barulah sisanya — obrolan bebas dan parafrase ringan — ditangani model bahasa mungil.
 - **Evolusi (ES) di RAM.** Sebuah *adapter* kecil yang bisa di‑*tune* dengan *evolution strategy* **tanpa melatih ulang** seluruh model, bahkan sebagian bisa jalan di papan. Jadi BudakAlit bisa pelan‑pelan menyesuaikan diri (mis. mengenali kata/suara baru) dengan biaya memori sangat kecil.
 
-Hasilnya: "ruh" sebuah LLM — mengerti pertanyaan, menjawab dengan bahasa — tapi **jujur pada fakta** dan **muat di kepingan seharga jajan**.
+Hasilnya: gabungan perintah/pengetahuan deterministik dan generasi bahasa lokal. Jawaban model bebas tetap dapat keliru; verifikasi fakta dan gunakan perintah deterministik untuk kendali perangkat.
 
 ## Perintah yang bisa dicoba
 
-Ketik di **Serial Monitor** (115200), tab **Ngobrol** di halaman web Tiny, atau aplikasi desktop.
+Contoh berikut untuk profil Tiny3 dengan fitur terkait diaktifkan. Ketik di **Serial Monitor** (115200), tab **Ngobrol** jika web tersedia, atau terminal aplikasi desktop. BN1 memiliki CLI dan set blok sendiri.
 
 > ### ▶ [Jelajahi semua perintah — penjelajah interaktif (cari & salin)](https://tomrzetd.github.io/BudakAlit/perintah.html)
 
-🟢 **PASTI** = dihitung kode (0 token model, selalu tepat) · 🟡 **model** = dijawab model mungil (bisa keliru — justru bagus untuk belajar batas AI kecil).
+🟢 **PASTI** = ditangani kode/data (0 token model; sesuai cakupan dan implementasi) · 🟡 **model** = dijawab model mungil (bisa keliru — justru bagus untuk belajar batas AI kecil).
 
 <details><summary>🧮 <b>Matematika & Fisika</b></summary>
 
@@ -112,34 +126,82 @@ Ketik di **Serial Monitor** (115200), tab **Ngobrol** di halaman web Tiny, atau 
 
 ## Blok pemrograman realtime
 
-Kanvas blok bergaya *Scratch/Blockly* yang langsung mengendalikan papan **saat itu juga** (realtime), bukan hanya simulasi:
+Kanvas blok bergaya *Scratch/Blockly* yang langsung mengendalikan papan, bukan hanya simulasi. Realtime di sini berarti eksekusi langsung, bukan jaminan hard real-time. Daftar berikut untuk Tiny3; dukungan tiap modul tergantung board:
 
 - **Alur program** — `saat mulai`, perulangan, kondisi (`jika … maka`), variabel, tunggu.
 - **GPIO realtime** — baca/tulis pin, PWM, nyala/redup LED, tombol.
 - **Sensor** — warna (TCS34725), jarak laser (VL53L0X), gestur (PAJ7620), kompas (QMC5883L), suhu/lembap/tekanan (BME280), suhu IR (MLX90614), ultrasonik (HC‑SR04), radar (HLK‑LD2450).
 - **Aktuator** — 2 motor DC (L298N/DRV8833), 2 servo SG90, buzzer.
-- **Telegram 📨** — bot Telegram di ESP32-S3/P4, Pico 2 W, dan board Linux: ngobrol dengan Tiny dari HP, kirim notifikasi dari blok, dan reaksi terhadap pesan (mis. *lampu nyala*).
+- **Telegram 📨** — bot Telegram di ESP32-S3/P4, Pico 2 W, dan profil Tiny3 Linux (Orange Pi/TK1): ngobrol dengan Tiny dari HP, kirim notifikasi dari blok, dan reaksi terhadap pesan (mis. *lampu nyala*).
 - **Stik 🎮** — stik DS4 (PS4) lewat Bluetooth di Pico 2 W: baca analog & tombol dari blok, atau mode setir langsung untuk robot 2 motor + servo.
 - **Waktu** — jeda, selang berkala, pewaktu.
-- **Tampilan & suara** — wajah Tiny & teks di LCD bulat GC9A01, nada lewat DAC PCM5102, dengar suara lewat mic INMP441.
+- **Tampilan & suara** — wajah Tiny & teks di LCD bulat GC9A01, nada lewat DAC PCM5102, pengenalan pola suara lewat mic INMP441 atau USB/ALSA sesuai profil. Bukan pengenal ujaran umum.
 - **AI** — blok memanggil BudakAlit untuk menjawab/berkomentar atas bacaan sensor.
 
-## Papan & modul yang didukung
+## Papan yang didukung dan penggunaan optimal
 
-| Board | Catatan |
-|---|---|
-| **ESP32‑P4** (DFRobot FireBeetle 2) | paling lengkap: kamera, AI suara, DAC |
-| **ESP32‑S3** DevKitC‑1 (N16R8) | Wi‑Fi bawaan, halaman web Tiny |
-| **WeAct STM32H562VGT6** | hemat, pakai jembatan Wi‑Fi ESP8266 untuk web |
-| **Raspberry Pi Pico 2 W** | RP2350, Wi‑Fi + Bluetooth CYW43439, stik DS4 (PS4) |
-| **Orange Pi Lite2** (Allwinner H6) | Linux (Armbian) |
-| **NVIDIA Jetson TK1** | Linux (Ubuntu 14.04 armhf) |
+Status di sini membedakan **profil tersedia** (bisa dipilih/diekspor), **cross-build/CI lolos** (konfigurasi yang diuji), dan **eksperimental** (belum tervalidasi pada hardware/SDK yang dituju). Tidak berarti semua kombinasi sensor, konfigurasi flash, koneksi atau GPIO sudah diuji pada perangkat fisik.
 
-Mux **TCA9548A** didukung penuh: sensor beralamat sama (mis. TCS34725 & VL53L0X di `0x29`) bisa dipakai bersama di kanal berbeda — bisa dihidupkan/dimatikan dari konfigurator maupun sumber.
+### Tiny3 — AI + blok di MCU
+
+| Board | Profil / sumber daya pada konfigurator | Optimal untuk | Batasan / status |
+|---|---|---|---|
+| **DFRobot FireBeetle 2 ESP32-P4** | M default; flash aplikasi 6 MB, PSRAM 32 MB, Wi-Fi lewat ESP32-C6 | Fitur terlengkap: Tiny3, LCD, sensor, pengenalan pola INMP441, DAC, kamera OV5647, Telegram dan robotika | Profil tersedia. Wi-Fi bergantung pada C6; pin, I2S dan buffer berbagi sumber daya. Tetap cek konflik dan build aktual. |
+| **ESP32-S3 DevKitC-1 N16R8** | M default; flash aplikasi 6 MB, PSRAM 8 MB | Tiny3 + Wi-Fi bawaan, LCD, sensor, aktuator, Telegram, prototipe AI suara | INMP441 eksperimental; kamera OV5647 tidak didukung profil ini; SRAM internal/stack/task tetap terbatas meski PSRAM besar. |
+| **WeAct STM32H562VGT6** | S default; flash aplikasi 992 KB, SRAM 640 KB | Kendali GPIO/sensor/robot deterministik + Tiny3 S; web melalui ESP8266, atau gateway Telegram eksperimental | Flash sangat ketat; pilih sedikit modul. INMP441, DAC, kamera, radar, buzzer dan WS2812 tidak didukung pada profil ini; PWM servo/motor perlu timer berbeda. Telegram memerlukan firmware gateway khusus, bukan klien TLS langsung STM32. |
+| **Raspberry Pi Pico 2 W (RP2350)** | M default; flash aplikasi 3 MB, SRAM 520 KB tanpa PSRAM | Tiny3, robot dengan DS4 Bluetooth Classic, GPIO/PWM/ADC, Wi-Fi, Telegram, DAC | Mic INMP441 dan kamera tidak tersedia; batas RAM ketat saat beberapa fitur jaringan/robot aktif. Pilih S jika perlu ruang, lalu ukur build dan runtime. |
+
+### Nano / MCU — deterministik BN1 (tanpa LLM)
+
+Buka **[Nano / MCU](nano.html)**. Bytecode BN1 berjalan pada MCU melalui runtime ringkas: CLI, blok offline, kontrol pin yang diizinkan, dan pada AVR validasi CRC/opsi EEPROM autorun. Tidak menyertakan bobot Tiny3 atau seluruh blok/perute pengetahuan Tiny3.
+
+| Board / profil | Optimal untuk | Batasan / status |
+|---|---|---|
+| **Arduino Uno ATmega328P** | Belajar logika, lampu, tombol, PWM, ADC, otomasi sederhana | CI Arduino AVR Boards 1.8.6 lolos: 9.612 B flash, 1.041 B SRAM statis dari 2 KB; program BN1 AVR maks. 256 B. Tidak ada LLM. Uji hardware masih diperlukan. |
+| **Arduino Nano klasik ATmega328P (termasuk Old Bootloader)** | Sama seperti Uno, lebih ringkas untuk proyek embedded | Dua pilihan bootloader ekspor; keterbatasan AVR sama dan CI keduanya lolos. Bukan Nano Every/Nano ESP32. |
+| **CH592F (QingKe RISC-V4C)** | Eksperimen kontrol deterministik modul murah | Adapter Arduino eksperimental; core/vendor dan pinmap unit aktual harus diverifikasi. GPIO allowlist kosong secara default. BLE khusus chip belum terintegrasi. |
+| **BK7238** | CLI/BN1 dan GPIO modul murah | Build adapter dengan LibreTiny 1.14.0 lolos CI; sekitar 201.996 B flash / 56.044 B RAM statis termasuk core. Adapter BKduino/board fisik belum divalidasi; allowlist wajib diisi; Wi-Fi/BLE khusus belum terintegrasi. |
+| **JieLi JL AC6965A** | Eksperimen CLI/BN1 dan GPIO modul Bluetooth murah | Adapter Arduino eksperimental; SDK/core yang sesuai dan pemetaan pin wajib diverifikasi. Audio, BLE dan fitur Bluetooth khusus belum terintegrasi. Allowlist kosong secara default. |
+
+Untuk board eksperimental, jangan menebak pin atau menganggap seluruh fungsi PWM/ADC tersedia: ikuti `docs/PORTS.md` dari ZIP dan konfigurasi port. CI mock tidak membuktikan periferal fisik bekerja. Tidak ada dukungan native Telegram/camera/voice Tiny3 pada Nano.
+
+### Edge Linux — SBC lawas maupun baru
+
+Buka **[Edge Linux](edge.html)**. Klasifikasi perangkat Linux tidak bergantung pada apakah runtime saat ini Tiny3 atau BN1.
+
+| Board | Runtime tersedia | Optimal untuk | Batasan / status |
+|---|---|---|---|
+| **Orange Pi Lite2 (Allwinner H6, ARM64)** | Tiny3 S/M; RAM 1 GB | Tiny3 lokal + CLI/Blockly Linux, sensor, audio USB/ALSA dan Telegram melalui jaringan | GUI web dapat digunakan; GPIO/I2C/PWM memerlukan device/overlay dan izin Linux. INMP441, DAC I2S, LCD GC9A01, kamera OV5647 tidak tersedia pada profil ini. Profil tersedia; jangan asumsikan akselerasi GPU. |
+| **NVIDIA Jetson TK1 (Tegra K1, ARMv7/armhf)** | Tiny3 S/M; RAM 2 GB | Eksperimen AI mungil CPU + otomasi Linux, USB/ALSA, jaringan LAN/dongle | Ubuntu 14.04/GCC 4.8 lawas; toolchain dan driver harus cocok. Batasan modul serupa H6; tidak mengklaim CUDA atau benchmark GPU. |
+| **Intel Edison (x86 32-bit Atom)** | BN1 Linux CLI/Blockly; RAM 1 GB; sysfs/opsional libmraa | Menghidupkan kembali SBC Yocto: CLI deterministik, GPIO digital, program blok | Cross-build x86 32-bit generik lolos. ABI Yocto, libmraa dan pinmux pada Edison fisik belum teruji. Tiny3 S/M masih kandidat, bukan port siap pakai. |
+| **VoCore 1.0 RT5350F (MIPS32 little-endian)** | BN1 Linux CLI/Blockly; profil 32 MB RAM | Otomasi ringan OpenWrt dan GPIO digital; runtime kecil tanpa model | Cross-build MIPS32 generik lolos. Periksa ABI OpenWrt, libc, flash, pinmux/GPIO aktual. Tiny3 S/M belum tersedia; jangan menyamakan build generik dengan firmware OpenWrt siap flash. |
+
+Pada Intel Edison dan VoCore, ZIP berisi runtime C, Makefile, CLI POSIX, editor Blockly serta panduan, bukan sketch Arduino atau bobot model. Port Linux BN1 saat ini berfokus pada GPIO digital melalui backend lokal/opsional libmraa; belum ada PWM, ADC, pull-up atau layanan jaringan native BN1 pada kedua profil ini. Program dan sumber BN1 berbagi format dengan Nano, tetapi Edison dan VoCore **bukan MCU Nano**.
+
+### Modul, memori dan kompatibilitas
+
+- **Tiny3:** model M ±1,1 MB dan S ±700 KB adalah ukuran bobot, bukan total flash/RAM firmware. Angka konfigurator memperkirakan memori; hasil kompilasi/linker, alokasi runtime (stack, heap, TLS, PSRAM) serta uji beban menentukan kelayakan. Tidak ada jaminan laju token atau akurasi universal.
+- TCA9548A mendukung pemisahan sensor I2C yang beralamat sama (misalnya TCS34725 dan VL53L0X di `0x29`) pada jalur yang didukung. Atur kanal tiap sensor, verifikasi dengan `/i2c`, dan cek hasil build/hardware; jangan menganggap semua kombinasi telah lolos.
+- Telegram native tersedia pada profil ESP32-P4/S3, Pico 2 W dan Tiny3 Linux. Untuk STM32, pilih mode jembatan eksperimental di bawah. Fitur Telegram memerlukan jaringan/internet dan token; fitur offline tetap dapat berjalan tanpa Telegram.
+- Sediakan catu daya aktuator yang sesuai, level tegangan yang benar dan ground bersama; pin GPIO tidak menggantikan driver motor. Pilih modul seperlunya, cek batas flash/RAM dan konflik pin/timer/I2C di konfigurator.
+- Di profil Tiny3, modul bertanda **tidak didukung** tidak dapat diaktifkan; tanda eksperimental bukan jaminan kerja fisik. Ketentuan pin dan modul per board tersedia pada UI dan paket ekspor.
+
+### STM32 + ESP8266 Telegram (eksperimental)
+
+Pilih **Jembatan ESP8266** dan **Bot Telegram** bersama-sama. Exporter menambahkan overlay terpisah, bukan mengubah paket utama. ESP8266 menjalankan TLS dan Wi-Fi STA; STM32 menjalankan blok. Isi `gateway_local.h` secara lokal; jangan commit token/password. Tidak ada server web AP pada mode Telegram gateway; editor USB tetap ada. Free-form Tiny reply opt-in (`TG_BRIDGE_ASK`). Lihat `docs/STM32_TELEGRAM.md` di paket.
+
+Konfigurasi baseline S, tanpa modul opsional, lolos build STM32: sekitar 978.660 B flash (dari anggaran aplikasi 1.015.808 B) dan 243.828 B SRAM statis; ESP8266 gateway sekitar 51.036 B SRAM statis sebelum kebutuhan dinamis TLS. Bukan hasil untuk semua kombinasi modul. Flash cadangan sangat kecil; mulai dari konfigurasi minimum dan ukur build/uji kedua hardware.
+
+### Bukti pengujian dan maintenance sumber
+
+- [CI Nano runtime](https://github.com/tomrzetd/BudakAlit/actions/workflows/nano.yml): VM/host, ekspor editor Blockly headless dan kompiler AVR.
+- [CI legacy adapters / STM32 Telegram / Edge Linux](https://github.com/tomrzetd/BudakAlit/actions/workflows/legacy.yml): uji ekspor, adapter, cross-build BN1 untuk x86/MIPS dan baseline gateway. Hasil build tidak setara uji hardware.
+- Paket utama `core/budakalit.pack` tidak perlu diubah untuk port BN1. Untuk maintenance Nano/Edge: `python tools/pack_nano.py unpack --output nano-src`, edit, lalu `python tools/pack_nano.py pack --src nano-src`. Untuk gateway: `python tools/pack_gateway.py --unpack --src gateway-src`, edit, lalu `python tools/pack_gateway.py --src gateway-src`.
+- Desktop mengemas ketiga paket dan halaman profil; build desktop hanya menguji aplikasi PC, bukan setiap kombinasi firmware board.
 
 ## Untuk siapa ini?
 
-Guru, siswa, dan penghobi yang ingin mengenalkan **AI + elektronika** dengan perangkat murah dan **sepenuhnya luring**. Cocok untuk kelas Informatika/Prakarya: aman, tidak meminta data siswa, dan jalan tanpa langganan apa pun.
+Guru, siswa, dan penghobi yang ingin mengenalkan **AI + elektronika** dengan perangkat murah dengan opsi **sepenuhnya luring** (kecuali fitur jaringan yang dipilih). Cocok untuk kelas Informatika/Prakarya: aman, tidak meminta data siswa, dan jalan tanpa langganan apa pun.
 
 ## Dukung pengembang
 
@@ -160,25 +222,3 @@ Dibuat oleh: `rizalabdurrahman05@guru.smp.belajar.id`
 Repo ini **belum memakai lisensi terbuka**. Sumber BudakAlit (mesin Tiny, model, blok, rute fakta) adalah hak cipta pembuat dan disediakan untuk **dicoba dan dipelajari**, bukan untuk dipakai ulang atau didistribusikan ulang di luar itu. Bila ingin memakai ulang atau mengembangkan, silakan **hubungi pembuat lebih dulu**. Rencananya seluruh sumber akan dibuka setelah proyek balik modal. Lihat [`LICENSE`](LICENSE).
 
 Komponen pihak ketiga tetap pada lisensinya masing‑masing (fflate — MIT; aset gambar dari PILAR Rangkai Lab — MIT).
-
-
-## BudakAlit Nano (eksperimental)
-
-Profil tanpa LLM untuk Arduino Uno / Nano klasik ATmega328P: buka **[Nano / MCU](nano.html)** dari Configurator. Bytecode BN1 dieksekusi langsung di MCU, dengan CLI GPIO/PWM/ADC, Blockly offline, validasi CRC saat upload dan opsi EEPROM autorun. Paket model utama tidak berubah; Nano memakai `core/budakalit-nano.pack` terpisah.
-
-Status: uji VM/port mock/kompiler host (termasuk Blockly 13.5 asli secara headless); CI Arduino AVR Boards 1.8.6 lolos untuk Uno dan Nano (termasuk Old Bootloader): 9.612 B flash, 1.041 B SRAM statis. Uji board fisik/USB masih diperlukan. Firmware Nano bukan port TB1 lengkap. CH592F, BK7238 dan JL AC6965A tersedia sebagai profil **eksperimental** di Nano / MCU, dengan adapter Arduino dan allowlist GPIO kosong secara default; lihat docs/PORTS.md di ZIP. BLE/Wi-Fi/audio khusus chip belum terintegrasi. Bytecode dapat diekspor sebagai program.bn1. Untuk maintenance paket: `python tools/pack_nano.py unpack --output nano-src`, edit sumber, lalu `python tools/pack_nano.py pack --src nano-src`. Blockly standalone dihasilkan ulang dari editor utama dengan vendor yang sama.
-
-### STM32 + ESP8266 Telegram (eksperimental)
-Pilih Jembatan ESP8266 dan Bot Telegram bersama-sama. Exporter menambahkan overlay terpisah, bukan mengubah paket utama. ESP8266 menjalankan TLS dan Wi-Fi STA; STM32 menjalankan blok. Isi gateway_local.h secara lokal; jangan commit token/password. Tidak ada server web di mode ini, editor USB tetap ada. Free-form Tiny reply opt-in (TG_BRIDGE_ASK). Lihat docs/STM32_TELEGRAM.md di paket. Perkiraan memori bersifat provisional dan uji kedua hardware diperlukan.
-Maintenance: python tools/pack_gateway.py --unpack --src gateway-src; edit, kemudian python tools/pack_gateway.py --src gateway-src.
-
-### BudakAlit Edge Linux
-
-Buka **[Edge Linux](edge.html)**. Klasifikasi berdasar perangkat keras, terpisah dari pilihan runtime. Orange Pi Lite2 dan Jetson TK1 tetap mempunyai profil Tiny3 pada Configurator utama. Intel Edison (x86) dan VoCore 1.0 RT5350F (MIPS32) kini berada di keluarga Edge Linux, bukan MCU Nano.
-
-| Board | Runtime saat ini | Tiny3 |
-|---|---|---|
-| Intel Edison | BN1 Linux CLI/Blockly; sysfs, opsi libmraa | Kandidat port, belum tersedia |
-| VoCore 1.0 | BN1 Linux CLI/Blockly; sysfs | Kandidat port, belum tersedia |
-
-Cross-build BN1 Linux generik x86 32-bit dan MIPS32 little-endian sudah lolos CI. ABI Yocto/OpenWrt yang terpasang, GPIO/pinmux fisik dan libmraa belum teruji. Ekspor Linux BN1 membuat ZIP khusus berisi runtime C, Makefile, CLI POSIX, editor Blockly dan panduan tanpa sketch Arduino maupun bobot model. Sumber BN1 tetap dibagi dengan Nano melalui paket internal yang sama, bukan firmware/klasifikasi yang sama.

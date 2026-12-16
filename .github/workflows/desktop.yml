@@ -1,15 +1,50 @@
 name: Desktop build
 
-# Builds the Tauri desktop app for Windows and Linux (x86_64).
-# Tag push (vX.Y.Z): build and publish a GitHub Release.
-# Manual run: build and upload workflow artifacts only.
+# PR/main: build preview installers and upload Actions artifacts.
+# Version tag push: publish the same artifacts to GitHub Releases after both builds pass.
+# Manual run: artifacts only (even if a tag is selected).
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+    paths:
+      - 'index.html'
+      - 'nano.html'
+      - 'edge.html'
+      - 'perintah.html'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'app/**'
+      - 'vendor/**'
+      - 'core/**'
+      - 'docs/**'
+      - 'desktop/**'
+      - 'tests/**'
+      - '.github/workflows/desktop.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'nano.html'
+      - 'edge.html'
+      - 'perintah.html'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'app/**'
+      - 'vendor/**'
+      - 'core/**'
+      - 'docs/**'
+      - 'desktop/**'
+      - 'tests/**'
+      - '.github/workflows/desktop.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   build:
@@ -24,19 +59,35 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
       - name: Prepare frontend
-        shell: bash
-        run: |
-          mkdir -p desktop/frontend
-          cp -r index.html nano.html edge.html perintah.html manifest.webmanifest sw.js app vendor core docs desktop/frontend/
+        run: npm --prefix desktop run frontend
 
-      - name: Set version from tag
-        if: github.ref_type == 'tag'
+      - name: Verify bundled board profiles and exports
         shell: bash
         run: |
-          V="${GITHUB_REF_NAME#v}"
-          node -e "const fs=require('fs');const f='desktop/src-tauri/tauri.conf.json';const j=JSON.parse(fs.readFileSync(f));j.version='$V';fs.writeFileSync(f,JSON.stringify(j,null,2))"
+          node tests/edge_export.cjs
+          node tests/legacy_export.cjs
+          for f in index.html nano.html edge.html perintah.html manifest.webmanifest sw.js core/budakalit.pack core/budakalit-nano.pack core/budakalit-stm-tg.pack; do
+            cmp "$f" "desktop/frontend/$f"
+          done
+
+      - name: Set version from tag (preview uses nearest release tag)
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
+          fi
+          export TAG
+          node -e 'const fs=require("fs");const f="desktop/src-tauri/tauri.conf.json";const j=JSON.parse(fs.readFileSync(f));const v=process.env.TAG.slice(1);if(v){if(!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(v))throw Error("Invalid version tag: "+process.env.TAG);j.version=v;fs.writeFileSync(f,JSON.stringify(j,null,2)+"\n")}console.log("Desktop version:",j.version,"commit:",process.env.GITHUB_SHA)'
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -50,39 +101,69 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf build-essential curl wget file libssl-dev libgtk-3-dev libayatana-appindicator3-dev
 
-      - name: Build and release
+      - name: Build desktop installers
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: desktop
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          releaseName: ${{ github.ref_type == 'tag' && format('BudakAlit {0}', github.ref_name) || '' }}
-          releaseBody: |
-            BudakAlit Configurator for Windows and Linux (x86_64).
-            - Windows: installer (`*_x64-setup.exe`) or portable executable (`BudakAlit-Configurator-portable-x86_64.exe`).
-            - Linux: `.AppImage` (portable) or `.deb`.
-          releaseDraft: false
-          prerelease: false
 
-      - name: Package portable executable
+      - name: Collect Windows packages
         if: matrix.os == 'windows-latest'
         shell: bash
-        run: cp "desktop/src-tauri/target/release/budakalit-desktop.exe" "BudakAlit-Configurator-portable-x86_64.exe"
+        run: |
+          mkdir -p dist
+          cp desktop/src-tauri/target/release/bundle/nsis/*-setup.exe dist/
+          cp desktop/src-tauri/target/release/budakalit-desktop.exe dist/BudakAlit-Configurator-portable-x86_64.exe
 
-      - name: Upload portable executable to release
-        if: matrix.os == 'windows-latest' && github.ref_type == 'tag'
+      - name: Collect Linux packages
+        if: matrix.os == 'ubuntu-22.04'
         shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.ref_name }}" "BudakAlit-Configurator-portable-x86_64.exe" --clobber
+        run: |
+          mkdir -p dist
+          cp desktop/src-tauri/target/release/bundle/deb/*.deb dist/
+          cp desktop/src-tauri/target/release/bundle/appimage/*.AppImage dist/
 
       - name: Upload artifacts
-        if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
           name: budakalit-desktop-${{ matrix.label }}
-          path: |
-            desktop/src-tauri/target/release/bundle/**/*
-            BudakAlit-Configurator-portable-x86_64.exe
-          if-no-files-found: warn
+          path: dist/*
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: budakalit-desktop-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish versioned release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          files=(dist/*-setup.exe dist/BudakAlit-Configurator-portable-x86_64.exe dist/*.deb dist/*.AppImage)
+          test "${#files[@]}" -ge 4
+          test -s dist/BudakAlit-Configurator-portable-x86_64.exe
+          compgen -G 'dist/*-setup.exe' >/dev/null
+          compgen -G 'dist/*.deb' >/dev/null
+          compgen -G 'dist/*.AppImage' >/dev/null
+          TAG="$GITHUB_REF_NAME"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            release_flags=()
+            if [[ "${TAG%%+*}" == *-* ]]; then release_flags+=(--prerelease); fi
+            gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag "${release_flags[@]}" \
+              --title "BudakAlit $TAG" \
+              --notes "BudakAlit Configurator for Windows and Linux (x86_64). Windows: NSIS installer or portable EXE. Linux: AppImage or DEB."
+          fi
