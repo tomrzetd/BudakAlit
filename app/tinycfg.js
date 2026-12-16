@@ -62,7 +62,7 @@ var BOARDS = {
     i2c: { sda: ["PB7", "PB9"], scl: ["PB6", "PB8"], any: false },
     spi_fixed: { sck: "PA5", mosi: "PA7" },
     fqbn: "STMicroelectronics:stm32:GenH5:pnum=WEACT_H562RG,usb=CDCgen,opt=o3std,upload_method=dfuMethod",
-    support: { inmp441: "no", pcm5102: "no", camera: "no", ld2450: "no", buzzer: "no", ws2812: "no", esp8266: "ok" }
+    support: { inmp441: "no", pcm5102: "no", camera: "no", ld2450: "no", buzzer: "no", ws2812: "no", esp8266: "ok", telegram: "exp" }
   },
   pico2w: {
     name: "Raspberry Pi Pico 2 W", mcu: "RP2350 2x Cortex-M33 150 MHz", sketch: "BudakAlit_Pico2W",
@@ -154,8 +154,8 @@ var MODULES = {
   ds4: { name: "Stik DS4 (Bluetooth)", kind: "bt", flash: 165, ram: 24, enable: "PAD_ENABLE",
          desc: "stik PS4 tanpa kabel: blok 🎮, setir 2 motor & servo; pasang dengan /stik pasang" },
   telegram: { name: "Bot Telegram", kind: "net", flash: 120, ram: 40, enable: "TG_ENABLE",
-              flash_by: { esp32p4: 272, pico2w: 100, opi_lite2: 0, jetson_tk1: 0 },
-              ram_by: { pico2w: 50, opi_lite2: 4096, jetson_tk1: 4096 },
+              flash_by: { stm32h562: 8, esp32p4: 272, pico2w: 100, opi_lite2: 0, jetson_tk1: 0 },
+              ram_by: { stm32h562: 3, pico2w: 50, opi_lite2: 4096, jetson_tk1: 4096 },
               desc: "kirim & terima pesan lewat Wi-Fi internet: ngobrol dengan Tiny, blok 📨; token diisi lewat /telegram" }
 };
 
@@ -332,6 +332,10 @@ function check(cfg) {
   cfg.modules.forEach(function (m) {
     var sup = Object.prototype.hasOwnProperty.call(b.support, m) ? b.support[m] : (m === "usbmic" ? "no" : "ok");
     if (m === "esp8266" && board !== "stm32h562") add("error", "Jembatan ESP8266 hanya untuk STM32H562 (board ini sudah punya Wi-Fi).", "Lepas modul jembatan.");
+    else if (m === "telegram" && board === "stm32h562") {
+      if (cfg.modules.indexOf("esp8266") < 0) add("error", "Telegram STM32 membutuhkan jembatan ESP8266.", "Pilih modul Jembatan Wi-Fi ESP8266.");
+      else add("warn", "Telegram via ESP8266 eksperimental: TLS dan bot di ESP; perkiraan STM32 8 KB flash / 3 KB RAM belum diukur.", "Uji kedua firmware; optimasi STM32 Smallest (-Os), mode STA saja, editor Blockly lewat USB.");
+    }
     else if (sup === "no") add("error", MODULES[m].name + " tidak didukung di " + b.name + ".",
       ({ inmp441: "AI Suara: pakai ESP32-P4 atau Linux.", pcm5102: "DAC: pakai ESP32/Pico.", camera: "Kamera hanya ESP32-P4." })[m] || "Lepas modul ini.");
     else if (sup === "exp") add("warn", MODULES[m].name + " di " + b.name + ": EKSPERIMENTAL (RAM internal sempit, perlu AUDIO_ALLOW_S3).",
@@ -433,7 +437,8 @@ function check(cfg) {
     else recs.push("Tanpa modul motor: stik dipakai lewat blok kategori 'Stik 🎮'.");
   }
   if (cfg.modules.indexOf("telegram") >= 0) {
-    recs.push("Bot Telegram: buat bot di @BotFather, lalu di terminal: /telegram token <token>, kirim /start ke bot, /telegram izinkan <chat ID>. Papan harus tersambung Wi-Fi internet (/wifi).");
+    if(board === "stm32h562") recs.push("Telegram STM32: isi gateway_local.h di sketch ESP8266 secara lokal (SSID, token, chat ID). Mode STA saja. Lihat docs/STM32_TELEGRAM.md.");
+    else recs.push("Bot Telegram: buat bot di @BotFather, lalu di terminal: /telegram token <token>, kirim /start ke bot, /telegram izinkan <chat ID>. Papan harus tersambung Wi-Fi internet (/wifi).");
     if (b.fmt === "pico") recs.push("Pico: mode Wi-Fi bawaan (AP mandiri) tidak punya internet. Ketik /wifi mode otomatis lalu /wifi \"Nama WiFi\" sandi.");
     if (b.fmt === "linux") recs.push("Linux: board harus terhubung internet (LAN/Wi-Fi). Token tersimpan di ~/.tiny21/telegram milik user yang menjalankan tiny21 (sudo = root).");
   }
@@ -473,7 +478,7 @@ function config_local(cfg) {
     var md = MODULES[m];
     Object.keys(md.keys).forEach(function (role) { d(md.keys[role], mods.indexOf(m) >= 0 ? pin_c(board, cfg.pins[m + "." + role]) : "-1"); });
   });
-  if (b.fmt === "stm") d("BRIDGE_ENABLE", mods.indexOf("esp8266") >= 0 ? 1 : 0);
+  if (b.fmt === "stm") { d("BRIDGE_ENABLE", mods.indexOf("esp8266") >= 0 ? 1 : 0); d("TG_BRIDGE_ENABLE", mods.indexOf("telegram") >= 0 ? 1 : 0); d("TG_BRIDGE_ASK", 0); }
   if (b.fmt === "esp" || b.fmt === "pico") d("TG_ENABLE", mods.indexOf("telegram") >= 0 ? 1 : 0);
   if (b.fmt === "pico") {
     var ds4 = mods.indexOf("ds4") >= 0;
@@ -508,6 +513,7 @@ function flags(cfg) { return Object.keys(FEATURES).filter(function (k) { return 
 function fqbn(cfg) {
   var b = BOARDS[cfg.board], f = b.fqbn || "";
   if (b.fmt === "pico" && cfg.modules.indexOf("ds4") >= 0) f += ",ipbtstack=ipv4btcble";
+  if (b.fmt === "stm" && cfg.modules.indexOf("telegram") >= 0) f = f.replace("opt=o3std","opt=osstd");
   return f;
 }
 

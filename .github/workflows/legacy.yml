@@ -1,0 +1,70 @@
+name: Legacy adapters and STM32 Telegram
+on:
+  pull_request:
+    paths: ["core/budakalit-nano.pack", "core/budakalit-stm-tg.pack", "app/nano.js", "app/tinycfg.js", "app/exporter.js", "tests/**", "tools/pack_gateway.py", ".github/workflows/legacy.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export smoke and Telegram core test
+        run: |
+          node tests/legacy_export.cjs /tmp/gw
+          D=/tmp/gw/arduino/BudakAlit_ESP8266_Bridge/src
+          cc -std=c99 -Wall -Wextra -Werror -I"$D" tests/tg_gateway.c "$D/tiny_tg.c" -o /tmp/tg
+          /tmp/tg
+          python3 tools/pack_gateway.py --unpack --src /tmp/tg-source
+          python3 tools/pack_gateway.py --src /tmp/tg-source --output /tmp/tg-repacked.pack
+          cmp core/budakalit-stm-tg.pack /tmp/tg-repacked.pack
+  esp8266-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          node tests/legacy_export.cjs /tmp/gw
+          URL=https://arduino.esp8266.com/stable/package_esp8266com_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install esp8266:esp8266@3.1.2 --additional-urls "$URL"
+          arduino-cli compile --warnings all --fqbn esp8266:esp8266:generic:eesz=4M,FlashMode=dio,baud=115200 /tmp/gw/arduino/BudakAlit_ESP8266_Bridge
+  stm32-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          node tests/legacy_export.cjs /tmp/gw
+          URL=https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install STMicroelectronics:stm32@3.1.0 --additional-urls "$URL"
+          arduino-cli compile --warnings all --fqbn STMicroelectronics:stm32:GenH5:pnum=WEACT_H562RG,usb=CDCgen,opt=osstd,upload_method=dfuMethod /tmp/gw/arduino/BudakAlit_STM32
+  bk7238-libretiny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          python3 tools/pack_nano.py unpack --output /tmp/ba
+          python3 -m pip install platformio
+          cd /tmp/ba/arduino/BudakAlit_Portable
+          pio run
+  linux-cross:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 tools/pack_nano.py unpack --output /tmp/ba
+          sudo apt-get update
+          sudo apt-get install -y gcc-mipsel-linux-gnu gcc-i686-linux-gnu
+          cd /tmp/ba/linux
+          make CC=mipsel-linux-gnu-gcc
+          file budakalit-bn1
+          make clean
+          make CC=i686-linux-gnu-gcc
+          file budakalit-bn1
+        # Compiles generic Debian ABI, not a promise of target firmware compatibility.
