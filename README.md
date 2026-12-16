@@ -164,10 +164,21 @@ Komponen pihak ketiga tetap pada lisensinya masing‑masing (fflate — MIT; ase
 
 ## BudakAlit Nano (eksperimental)
 
-Profil tanpa LLM untuk Arduino Uno / Nano klasik ATmega328P: buka **[Nano / AVR](nano.html)** dari Configurator. Bytecode BN1 dieksekusi langsung di MCU, dengan CLI GPIO/PWM/ADC, Blockly offline, validasi CRC saat upload dan opsi EEPROM autorun. Paket model utama tidak berubah; Nano memakai `core/budakalit-nano.pack` terpisah.
+Profil tanpa LLM untuk Arduino Uno / Nano klasik ATmega328P: buka **[Nano / MCU](nano.html)** dari Configurator. Bytecode BN1 dieksekusi langsung di MCU, dengan CLI GPIO/PWM/ADC, Blockly offline, validasi CRC saat upload dan opsi EEPROM autorun. Paket model utama tidak berubah; Nano memakai `core/budakalit-nano.pack` terpisah.
 
-Status: uji VM/port mock/kompiler host (termasuk Blockly 13.5 asli secara headless); CI Arduino AVR Boards 1.8.6 lolos untuk Uno dan Nano (termasuk Old Bootloader): 9.612 B flash, 1.041 B SRAM statis. Uji board fisik/USB masih diperlukan. Firmware Nano bukan port TB1 lengkap. CH592F, BK7238, JL AC6965A, Intel Edison dan VoCore kini tersedia sebagai profil **eksperimental** di Nano / Legacy, bukan port hardware teruji. MCU memakai adapter Arduino dengan allowlist GPIO kosong secara default; Linux memakai CLI POSIX (sysfs GPIO / opsi MRAA untuk Edison); lihat docs/PORTS.md di ZIP. BLE/Wi-Fi/audio khusus chip belum terintegrasi. Bytecode dapat diekspor sebagai program.bn1. Untuk maintenance paket: `python tools/pack_nano.py unpack --output nano-src`, edit sumber, lalu `python tools/pack_nano.py pack --src nano-src`. Blockly standalone dihasilkan ulang dari editor utama dengan vendor yang sama.
+Status: uji VM/port mock/kompiler host (termasuk Blockly 13.5 asli secara headless); CI Arduino AVR Boards 1.8.6 lolos untuk Uno dan Nano (termasuk Old Bootloader): 9.612 B flash, 1.041 B SRAM statis. Uji board fisik/USB masih diperlukan. Firmware Nano bukan port TB1 lengkap. CH592F, BK7238 dan JL AC6965A tersedia sebagai profil **eksperimental** di Nano / MCU, dengan adapter Arduino dan allowlist GPIO kosong secara default; lihat docs/PORTS.md di ZIP. BLE/Wi-Fi/audio khusus chip belum terintegrasi. Bytecode dapat diekspor sebagai program.bn1. Untuk maintenance paket: `python tools/pack_nano.py unpack --output nano-src`, edit sumber, lalu `python tools/pack_nano.py pack --src nano-src`. Blockly standalone dihasilkan ulang dari editor utama dengan vendor yang sama.
 
 ### STM32 + ESP8266 Telegram (eksperimental)
 Pilih Jembatan ESP8266 dan Bot Telegram bersama-sama. Exporter menambahkan overlay terpisah, bukan mengubah paket utama. ESP8266 menjalankan TLS dan Wi-Fi STA; STM32 menjalankan blok. Isi gateway_local.h secara lokal; jangan commit token/password. Tidak ada server web di mode ini, editor USB tetap ada. Free-form Tiny reply opt-in (TG_BRIDGE_ASK). Lihat docs/STM32_TELEGRAM.md di paket. Perkiraan memori bersifat provisional dan uji kedua hardware diperlukan.
 Maintenance: python tools/pack_gateway.py --unpack --src gateway-src; edit, kemudian python tools/pack_gateway.py --src gateway-src.
+
+### BudakAlit Edge Linux
+
+Buka **[Edge Linux](edge.html)**. Klasifikasi berdasar perangkat keras, terpisah dari pilihan runtime. Orange Pi Lite2 dan Jetson TK1 tetap mempunyai profil Tiny3 pada Configurator utama. Intel Edison (x86) dan VoCore 1.0 RT5350F (MIPS32) kini berada di keluarga Edge Linux, bukan MCU Nano.
+
+| Board | Runtime saat ini | Tiny3 |
+|---|---|---|
+| Intel Edison | BN1 Linux CLI/Blockly; sysfs, opsi libmraa | Kandidat port, belum tersedia |
+| VoCore 1.0 | BN1 Linux CLI/Blockly; sysfs | Kandidat port, belum tersedia |
+
+Cross-build BN1 Linux generik x86 32-bit dan MIPS32 little-endian sudah lolos CI. ABI Yocto/OpenWrt yang terpasang, GPIO/pinmux fisik dan libmraa belum teruji. Ekspor Linux BN1 membuat ZIP khusus berisi runtime C, Makefile, CLI POSIX, editor Blockly dan panduan tanpa sketch Arduino maupun bobot model. Sumber BN1 tetap dibagi dengan Nano melalui paket internal yang sama, bukan firmware/klasifikasi yang sama.

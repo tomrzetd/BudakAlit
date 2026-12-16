@@ -25,7 +25,7 @@ main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:14px;paddi
 h2{font-size:14px;margin:0 0 10px;text-transform:none;color:var(--mute);font-weight:600}
 .boards{display:grid;gap:8px}
 .bd{border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;background:transparent;color:inherit;text-align:left;font:inherit;min-height:44px}
-.bd b{display:block}.bd small{color:var(--mute)}.bd[aria-pressed=true]{border-color:var(--cu);background:light-dark(#fff6ec,#231a10)}
+.board-family{margin:6px 0 0;font-size:12px;color:var(--mute);font-weight:700}.bd-link{text-decoration:none;display:block}.bd b{display:block}.bd small{color:var(--mute)}.bd[aria-pressed=true]{border-color:var(--cu);background:light-dark(#fff6ec,#231a10)}
 .bd:focus-visible,.mod:focus-within,button:focus-visible,select:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
 .tog{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}.tog input{width:18px;height:18px;accent-color:var(--pcb)}
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -114,7 +114,8 @@ html.appshell .sitemap{display:none}
   <nav class="maintabs" role="tablist">
     <button data-tab="cfg" aria-selected="true">⚙ Konfigurasi</button>
     <button data-tab="papan" aria-selected="false">🔌 Papan Rangkai</button>
-    <a class="nano-link" href="nano.html">Nano / Legacy</a>
+    <a class="nano-link" href="nano.html">Nano / MCU</a>
+    <a class="nano-link" href="edge.html">Edge Linux</a>
     <button class="heart" id="dukung" aria-selected="false">❤ Dukung</button>
     <button class="heart" id="install" hidden>⬇ Pasang</button>
   </nav></header>
@@ -199,7 +200,13 @@ function pinInfo(p, key) {
 const plabel = (b, p) => { if (p == null) return "-"; const B = DB.boards[b], i = B.pins.findIndex((x) => String(x) === String(p)); return i >= 0 ? B.labels[i] : String(p); };
 
 function renderBoards() {
-  $("boards").innerHTML = Object.entries(DB.boards).map(([k, b]) => `<button class="bd" data-b="${k}" aria-pressed="${k === cfg.board}"><b>${esc(b.name)}</b><small>${esc(b.mcu)} · Wi-Fi: ${esc(b.wifi)}</small></button>`).join("");
+  const entries=Object.entries(DB.boards);
+  const button=([k,b])=>`<button class="bd" data-b="${k}" aria-pressed="${k === cfg.board}"><b>${esc(b.name)}</b><small>${esc(b.mcu)} · Wi-Fi: ${esc(b.wifi)}</small></button>`;
+  $("boards").innerHTML = '<div class="board-family">MCU AI</div>'+entries.filter(([,b])=>b.fmt!=="linux").map(button).join("")+
+    '<div class="board-family">Edge Linux</div>'+entries.filter(([,b])=>b.fmt==="linux").map(button).join("")+
+    '<a class="bd bd-link" href="edge.html?board=edison"><b>Intel Edison (x86)</b><small>Linux · BN1 eksperimental · Tiny3 belum tersedia</small></a>'+
+    '<a class="bd bd-link" href="edge.html?board=vocore"><b>VoCore 1.0 RT5350F (MIPS32)</b><small>Linux · BN1 eksperimental · Tiny3 belum tersedia</small></a>';
+
 }
 function renderFeats() {
   $("feats").innerHTML = Object.entries(DB.features).map(([k, f]) => `<label class="tog"><input type="checkbox" data-f="${k}" ${cfg.features[k] ? "checked" : ""}> ${esc(f.name)} <small style="color:var(--mute)">${f.flash ? "±" + f.flash + " KB" : ""}</small></label>`).join("");
@@ -253,7 +260,7 @@ function pickBoard(k) {
   cfg.modules = keepMods; renderBoards(); renderFeats(); refresh();
 }
 window.__test = (b, m) => { pickBoard(b); cfg.modules = m; refresh(); };   // dipakai tes otomatis
-document.addEventListener("click", (e) => { const b = e.target.closest(".bd"); if (b) pickBoard(b.dataset.b); });
+document.addEventListener("click", (e) => { const b = e.target.closest("button.bd[data-b]"); if (b) pickBoard(b.dataset.b); });
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.dataset.m) { cfg.modules = t.checked ? [...cfg.modules, t.dataset.m] : cfg.modules.filter((m) => m !== t.dataset.m); refresh(); }
@@ -328,7 +335,8 @@ $("qris").addEventListener("click", (e) => { if (e.target.id === "qris") closeQr
     $("tab-cfg").hidden = t !== "cfg"; $("tab-papan").hidden = t !== "papan";
     if (t === "papan" && view2 && last) { view2.render(DB, cfg, last); view2.fit(); }
   });
-  pickBoard("esp32s3");
+  const requested = new URLSearchParams(location.search).get("board");
+  pickBoard(requested && Object.prototype.hasOwnProperty.call(DB.boards,requested) ? requested : "esp32s3");
 })();
 }
 </script>

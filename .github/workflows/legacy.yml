@@ -1,7 +1,7 @@
 name: Legacy adapters and STM32 Telegram
 on:
   pull_request:
-    paths: ["core/budakalit-nano.pack", "core/budakalit-stm-tg.pack", "app/nano.js", "app/tinycfg.js", "app/exporter.js", "tests/**", "tools/pack_gateway.py", ".github/workflows/legacy.yml"]
+    paths: ["core/budakalit-nano.pack", "core/budakalit-stm-tg.pack", "app/nano.js", "index.html", "nano.html", "edge.html", "sw.js", "app/tinycfg.js", "app/exporter.js", "tests/**", "tools/pack_gateway.py", ".github/workflows/legacy.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +13,11 @@ jobs:
       - name: Export smoke and Telegram core test
         run: |
           node tests/legacy_export.cjs /tmp/gw
+          node tests/edge_export.cjs /tmp/edge-export
+          make -C /tmp/edge-export/edison/linux
+          printf "/info\n" | /tmp/edge-export/edison/linux/budakalit-bn1 --board EDISON
+          make -C /tmp/edge-export/vocore/linux
+          printf "/info\n" | /tmp/edge-export/vocore/linux/budakalit-bn1 --board VOCORE
           D=/tmp/gw/arduino/BudakAlit_ESP8266_Bridge/src
           cc -std=c99 -Wall -Wextra -Werror -I"$D" tests/tg_gateway.c "$D/tiny_tg.c" -o /tmp/tg
           /tmp/tg
@@ -58,13 +63,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          python3 tools/pack_nano.py unpack --output /tmp/ba
+          node tests/edge_export.cjs /tmp/edge-export
           sudo apt-get update
           sudo apt-get install -y gcc-mipsel-linux-gnu gcc-i686-linux-gnu
-          cd /tmp/ba/linux
-          make CC=mipsel-linux-gnu-gcc
-          file budakalit-bn1
-          make clean
-          make CC=i686-linux-gnu-gcc
-          file budakalit-bn1
+          make -C /tmp/edge-export/vocore/linux CC=mipsel-linux-gnu-gcc
+          file /tmp/edge-export/vocore/linux/budakalit-bn1
+          make -C /tmp/edge-export/edison/linux CC=i686-linux-gnu-gcc
+          file /tmp/edge-export/edison/linux/budakalit-bn1
         # Compiles generic Debian ABI, not a promise of target firmware compatibility.

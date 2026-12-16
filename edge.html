@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#155e43"><title>BudakAlit Configurator · Edge Linux</title><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--pcb:#155e43;--bg:#f0f4f2;--line:#d6e0da;--muted:#587067}[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#243a30;font:15px system-ui,sans-serif}header{background:var(--pcb);color:white;padding:16px max(3vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#d1ecde;font-size:13px}header a{color:white;border:1px solid #ffffff66;padding:10px 13px;border-radius:8px;text-decoration:none}main{max-width:1180px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}h2{font-size:17px;margin:0 0 14px}p{line-height:1.5}section{background:white;border:1px solid var(--line);padding:20px;border-radius:12px}label{display:block;font-size:13px;font-weight:600;margin:13px 0 5px}select,button{font:inherit;border-radius:7px;padding:10px;border:1px solid #a6bcb0}select{width:100%;background:white;color:#243a30}button{background:white;color:var(--pcb);font-weight:600;cursor:pointer}button.primary{background:var(--pcb);color:white;border-color:var(--pcb)}button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap}.badge{display:inline-block;background:#fef3c7;color:#805211;padding:5px 8px;border-radius:5px;font-size:12px;font-weight:700}.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:15px 0}.facts div{background:#ecf5ef;border-radius:8px;padding:10px}.facts strong{font-size:21px;display:block}.facts small,.muted{color:var(--muted)}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f1f5f2;border-radius:8px;font-size:12px}ol{line-height:1.6;padding-left:20px}.warn{color:#77520d;background:#fff6d9;padding:10px;border-radius:7px}#status{min-height:1.5em;color:var(--muted)}@media(max-width:740px){main{grid-template-columns:1fr}}
+</style>
+<style>.edge-links{display:grid;gap:8px;margin:12px 0}.edge-links a{border:1px solid var(--line);display:block;border-radius:8px;padding:12px;text-decoration:none;color:var(--pcb)}.edge-links a small{display:block;color:var(--muted);margin-top:4px}.edge-links a:hover,.edge-links a:focus-visible{border-color:var(--pcb);background:#ecf5ef}.edge-spec{display:grid;gap:5px;margin:12px 0}.edge-spec dt{font-size:12px;color:var(--muted)}.edge-spec dd{margin:0 0 8px;font-weight:600}.facts strong{font-size:19px}</style>
+</head><body data-family="edge">
+<header><div><h1>BudakAlit Configurator · Edge Linux</h1><p>Komputer Linux · pilih runtime berdasarkan dukungan, bukan ukuran board.</p></div><nav class="actions"><a href="index.html">← Configurator AI</a><a href="nano.html">Nano / MCU</a></nav></header>
+<main>
+<section>
+<h2>Edge Linux · port eksperimental</h2>
+<label for="board">Board Linux</label><select id="board"><option value="edison">Intel Edison (x86)</option><option value="vocore">VoCore 1.0 RT5350F (MIPS32)</option></select>
+<dl class="edge-spec"><dt>Prosesor</dt><dd id="cpu"></dd><dt>Sistem operasi</dt><dd id="os"></dd><dt>GPIO</dt><dd id="gpio"></dd></dl>
+<div class="facts"><div><strong id="ram"></strong><small>RAM fisik</small></div><div><strong id="storage"></strong><small>Penyimpanan fisik</small></div></div>
+<h2>Runtime &amp; ekspor</h2>
+<table><tr><th>Runtime</th><th>Status</th></tr><tr><td>BN1 · deterministic CLI / Blockly</td><td><span class="badge">Cross-build generik lolos</span></td></tr><tr><td>Tiny3 S/M · AI</td><td>Port dan benchmark belum tersedia</td></tr></table>
+<p class="muted">Ekspor hanya sumber Linux BN1. ABI Yocto/OpenWrt, GPIO fisik dan libmraa belum teruji pada board asli.</p>
+<div class="actions"><button id="export" class="primary">⬇ Ekspor Linux BN1 .zip</button><button id="editor">⬇ Editor Blockly</button></div>
+<p id="status" role="status">Paket tanpa model AI dan tanpa sketch Arduino.</p><pre id="build"></pre>
+</section>
+<section>
+<h2>Edge Linux · Configurator AI</h2>
+<p class="muted">Dua board Linux yang sudah memiliki profil Tiny3 di Configurator utama.</p>
+<div class="edge-links"><a href="index.html?board=opi_lite2"><b>Orange Pi Lite2 · Allwinner H6</b><small>ARM Cortex-A53 · Linux · buka profil AI / modul</small></a><a href="index.html?board=jetson_tk1"><b>NVIDIA Jetson TK1</b><small>ARM Cortex-A15 · Linux · buka profil AI / modul</small></a></div>
+<h2 style="margin-top:20px">Cara pakai Edison / VoCore</h2>
+<ol><li>Ekstrak ZIP; ikuti <code>BUILD.txt</code> dan <code>README.md</code>. Build dengan toolchain/sysroot yang cocok dengan firmware.</li><li>Mulai CLI tanpa GPIO. Untuk GPIO, verifikasi pinmux dan izin dengan <code>--pin N</code>; jangan gunakan nomor pin yang belum diketahui.</li><li>Buka <code>web/blok_bn1.html</code>, ekspor <code>program.bn1</code> dan jalankan via CLI Linux di board.</li></ol>
+<p class="warn">Keduanya adalah SBC Linux, bukan Nano MCU. BN1 sekarang merupakan mode ringan; Tiny3 tidak diaktifkan sebelum port dan benchmark selesai. Gunakan OS lama pada jaringan terisolasi.</p>
+</section>
+</main><script src="vendor/fflate.min.js"></script><script src="app/nano.js"></script></body></html>
