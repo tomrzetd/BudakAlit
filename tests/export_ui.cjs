@@ -63,6 +63,9 @@ function testUI(board,mode="desktop") {
  const cancel=testUI("uno");
  cancel.dest.value=null;cancel.el("export").onclick();await cancel.el("ba-qris-go").onclick();
  assert.equal(cancel.events.length,2);assert.equal(cancel.events[1][0],"save");assert.equal(cancel.el("status").textContent,"Simpan dibatalkan.");
+ const gate=testUI("uno");gate.el("gateway").checked=true;gate.el("export").onclick();assert.deepEqual(gate.events,["modal"]);
+ await gate.el("ba-qris-go").onclick();assert(ff.unzipSync(gate.bytes)["docs/BN1_TELEGRAM.md"]);
+ assert(gate.events[1][1].defaultPath==="budakalit_nano_uno_telegram.zip");
  const esc=testUI("vocore");esc.el("export").onclick();esc.el("ba-export-qris").listeners.cancel({preventDefault(){}});await esc.el("ba-qris-go").onclick();assert.deepEqual(esc.events,["modal"]);
  for(const mode of ["picker","download","broken"]){
   const t=testUI("edison",mode);t.el("export").onclick();assert.deepEqual(t.events,["modal"]);

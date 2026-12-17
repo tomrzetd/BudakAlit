@@ -33,12 +33,15 @@ function buildText(board){
  if(!isAvr(board)){if(!Object.prototype.hasOwnProperty.call(PORTS,board))throw Error("Board tidak dikenal");return PORTS[board].guide+"\n";}
  return "arduino-cli core install arduino:avr\narduino-cli compile --fqbn "+BOARDS[board]+" arduino/BudakAlit_Nano\narduino-cli upload --fqbn "+BOARDS[board]+" -p COMx arduino/BudakAlit_Nano\n";
 }
-function zipBytes(files,board,ff){
+function zipBytes(files,board,ff,options={}){
  if(classifyBoard(board)!=="nano")throw Error("Board bukan MCU Nano; gunakan Edge Linux");
- const out={};for(const name of Object.keys(files))if(/^(arduino|web|docs|tests|linux)\//.test(name))out[name]=files[name];
+ const gateway=!!options.gateway;
+ const gatewayOnly=name=>name.startsWith("arduino/BudakAlit_BN1_Gateway/")||name==="docs/BN1_TELEGRAM.md"||name==="tests/test_bn_gateway.c";
+ if(gateway&&!files["arduino/BudakAlit_BN1_Gateway/BudakAlit_BN1_Gateway.ino"])throw Error("Paket gateway belum tersedia; perbarui Configurator.");
+ const out={};for(const name of Object.keys(files))if(/^(arduino|web|docs|tests|linux)\//.test(name)&&(gateway||!gatewayOnly(name)))out[name]=files[name];
  out["web/blok_nano.html"]=profileHtml(files,board,ff);
  if(!isAvr(board)){const path="arduino/BudakAlit_Portable/pins_local.h";if(!files[path])throw Error("Portable pack lama; refresh.");out[path]=ff.strToU8(ff.strFromU8(files[path]).replace('"PORTABLE"','"'+PORTS[board].name+'"'));}
- out["BUILD.txt"]=ff.strToU8(buildText(board));
+ out["BUILD.txt"]=ff.strToU8(buildText(board)+(gateway?"\nGateway ESP8266: baca docs/BN1_TELEGRAM.md, buka arduino/BudakAlit_BN1_Gateway/BudakAlit_BN1_Gateway.ino (core ESP8266 3.1.2).\n":""));
  return ff.zipSync(out,{level:6});
 }
 function edgeBuildText(board){
@@ -89,34 +92,34 @@ function preview(){
   const e=EDGE[b];$("build").textContent=edgeBuildText(b);$("cpu").textContent=e.cpu;$("ram").textContent=e.ram;$("storage").textContent=e.storage;$("os").textContent=e.os;$("gpio").textContent=e.gpio;
   return;
  }
- $("build").textContent=buildText(b);$("facts").hidden=!isAvr(b);$("avrInfo").hidden=!isAvr(b);$("avrGuide").hidden=!isAvr(b);$("portGuide").hidden=isAvr(b);$("badge").textContent=isAvr(b)?"Build AVR lolos":"Eksperimental · adapter BN1";
+ $("build").textContent=buildText(b);$("facts").hidden=!isAvr(b);$("avrInfo").hidden=!isAvr(b);$("avrGuide").hidden=!isAvr(b);$("portGuide").hidden=isAvr(b);$("badge").textContent=isAvr(b)?"AVR · BN1":"Eksperimental · adapter BN1";
 }
 $("board").onchange=preview;preview();
 let busy=false;
-async function action(editor,b){
+async function action(editor,b,gateway=false){
  if(busy)return;
  if(classifyBoard(b)!==(edge?"edge":"nano")){$("status").textContent="Galat: board tidak sesuai.";return;}
  busy=true;
- $("export").disabled=$("editor").disabled=$("board").disabled=true;
+ $("export").disabled=$("editor").disabled=$("board").disabled=true;if(!edge)$("gateway").disabled=true;
  $("status").textContent="Pilih lokasi simpan…";
  try{
-  const name=editor?(edge?"blok_bn1.html":"blok_nano.html"):(edge?"budakalit_edge_":"budakalit_nano_")+b+(edge?"_bn1":"")+".zip";
+  const name=editor?(edge?"blok_bn1.html":"blok_nano.html"):(edge?"budakalit_edge_":"budakalit_nano_")+b+(edge?"_bn1":gateway?"_telegram":"")+".zip";
   const result=await root.BudakAlitExportUI.saveFile(name,editor?"html":"zip",async()=>{
    $("status").textContent="Menyiapkan sumber BN1…";
    const f=await load();
-   return editor?profileHtml(f,b,root.fflate):edge?edgeZipBytes(f,b,root.fflate):zipBytes(f,b,root.fflate);
+   return editor?profileHtml(f,b,root.fflate):edge?edgeZipBytes(f,b,root.fflate):zipBytes(f,b,root.fflate,{gateway});
   });
   if(result.kind==="cancelled")$("status").textContent="Simpan dibatalkan.";
   else if(result.kind==="saved")$("status").textContent="✅ Tersimpan: "+result.path;
   else $("status").textContent="Permintaan unduh dikirim: "+result.path+". Periksa unduhan browser.";
  }catch(e){$("status").textContent="Gagal simpan: "+(e.message||e);}
- finally{busy=false;$("export").disabled=$("editor").disabled=$("board").disabled=false;}
+ finally{busy=false;$("export").disabled=$("editor").disabled=$("board").disabled=false;if(!edge)$("gateway").disabled=false;}
 }
 $("editor").onclick=()=>action(true,$("board").value);
 $("export").onclick=()=>{
  if(busy)return;
- const b=$("board").value;
- try{root.BudakAlitExportUI.confirmZip(()=>action(false,b));}
+ const b=$("board").value,gateway=!edge&&!!$("gateway").checked;
+ try{root.BudakAlitExportUI.confirmZip(()=>action(false,b,gateway));}
  catch(e){$("status").textContent="Gagal membuka modal dukungan: "+(e.message||e);}
 };
 if("serviceWorker" in navigator&&!root.__TAURI__&&location.protocol!=="tauri:"&&!/(^|\.)tauri\.localhost$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});

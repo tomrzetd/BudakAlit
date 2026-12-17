@@ -143,13 +143,24 @@ Buka **[Nano / MCU](nano.html)**. Bytecode BN1 berjalan pada MCU melalui runtime
 
 | Board / profil | Optimal untuk | Batasan / status |
 |---|---|---|
-| **Arduino Uno ATmega328P** | Belajar logika, lampu, tombol, PWM, ADC, otomasi sederhana | CI Arduino AVR Boards 1.8.6 lolos: 9.612 B flash, 1.041 B SRAM statis dari 2 KB; program BN1 AVR maks. 256 B. Tidak ada LLM. Uji hardware masih diperlukan. |
-| **Arduino Nano klasik ATmega328P (termasuk Old Bootloader)** | Sama seperti Uno, lebih ringkas untuk proyek embedded | Dua pilihan bootloader ekspor; keterbatasan AVR sama dan CI keduanya lolos. Bukan Nano Every/Nano ESP32. |
+| **Arduino Uno ATmega328P** | Belajar logika, lampu, tombol, PWM, ADC, otomasi sederhana | BN1 AVR maks. 256 B bytecode, 2 KB SRAM fisik; ukur flash/SRAM hasil build. Tidak ada LLM. Uji hardware masih diperlukan. |
+| **Arduino Nano klasik ATmega328P (termasuk Old Bootloader)** | Sama seperti Uno, lebih ringkas untuk proyek embedded | Dua pilihan bootloader ekspor; keterbatasan AVR sama. Bukan Nano Every/Nano ESP32. |
 | **CH592F (QingKe RISC-V4C)** | Eksperimen kontrol deterministik modul murah | Adapter Arduino eksperimental; core/vendor dan pinmap unit aktual harus diverifikasi. GPIO allowlist kosong secara default. BLE khusus chip belum terintegrasi. |
 | **BK7238** | CLI/BN1 dan GPIO modul murah | Build adapter dengan LibreTiny 1.14.0 lolos CI; sekitar 201.996 B flash / 56.044 B RAM statis termasuk core. Adapter BKduino/board fisik belum divalidasi; allowlist wajib diisi; Wi-Fi/BLE khusus belum terintegrasi. |
 | **JieLi JL AC6965A** | Eksperimen CLI/BN1 dan GPIO modul Bluetooth murah | Adapter Arduino eksperimental; SDK/core yang sesuai dan pemetaan pin wajib diverifikasi. Audio, BLE dan fitur Bluetooth khusus belum terintegrasi. Allowlist kosong secara default. |
 
-Untuk board eksperimental, jangan menebak pin atau menganggap seluruh fungsi PWM/ADC tersedia: ikuti `docs/PORTS.md` dari ZIP dan konfigurasi port. CI mock tidak membuktikan periferal fisik bekerja. Tidak ada dukungan native Telegram/camera/voice Tiny3 pada Nano.
+Untuk board eksperimental, jangan menebak pin atau menganggap seluruh fungsi PWM/ADC tersedia: ikuti `docs/PORTS.md` dari ZIP dan konfigurasi port. CI mock tidak membuktikan periferal fisik bekerja. Tidak ada Telegram native, kamera atau voice Tiny3 pada Nano; Telegram dapat memakai gateway ESP8266 opsional.
+
+### Nano + ESP8266: IoT murah lewat Telegram (eksperimental)
+
+**MCU seharga Rp10 ribuan dapat menjadi perangkat IoT tanpa LLM, Wi-Fi atau TLS sendiri**, sepanjang port BN1 dan UART pada modul bekerja. ESP8266 tambahan bertugas sebagai gateway Telegram dan menangani seluruh jaringan; MCU tetap menjalankan CLI, GPIO dan program Blockly secara lokal.
+
+Di Configurator Nano, pilih board dan centang **Gateway ESP8266 + Bot Telegram** sebelum ekspor. ZIP berisi firmware target, firmware gateway yang dibuild terpisah, dan panduan `docs/BN1_TELEGRAM.md`. Pilihan ini mencakup Uno/Nano AVR, CH592F, BK7238 dan JL AC6965A (port modul murah tetap eksperimental). Harga tersebut hanya konteks harga modul MCU, belum termasuk ESP8266, regulator dan komponen lain.
+
+- Kontrol: `on led`, `off led`, `read led`, `adc sensor`, `pwm lamp 40`, `run`, `stop` — alias pin wajib diizinkan secara eksplisit dan fitur periferal bergantung port.
+- Blockly: ambil ID Telegram (`event 1` … `event 32767`) dan kirim ID notifikasi. VM tetap otonom ketika jaringan terputus; kotak pesan RAM satu slot, tanpa jaminan pengiriman.
+- Isi kredensial dan chat ID pribadi di `gateway_local.h` secara lokal; jangan bagikan. GPIO manual ditolak saat program berjalan. UART harus eksklusif, dengan level tegangan sesuai.
+- Tidak ada klaim board fisik atau jaminan keselamatan aktuator. Uji dahulu LED/sensor aman.
 
 ### Edge Linux — SBC lawas maupun baru
 
@@ -177,13 +188,6 @@ Pada Intel Edison dan VoCore, ZIP berisi runtime C, Makefile, CLI POSIX, editor 
 Pilih **Jembatan ESP8266** dan **Bot Telegram** bersama-sama. Exporter menambahkan overlay terpisah, bukan mengubah paket utama. ESP8266 menjalankan TLS dan Wi-Fi STA; STM32 menjalankan blok. Isi `gateway_local.h` secara lokal; jangan commit token/password. Tidak ada server web AP pada mode Telegram gateway; editor USB tetap ada. Free-form Tiny reply opt-in (`TG_BRIDGE_ASK`). Lihat `docs/STM32_TELEGRAM.md` di paket.
 
 Konfigurasi baseline S, tanpa modul opsional, lolos build STM32: sekitar 978.660 B flash (dari anggaran aplikasi 1.015.808 B) dan 243.828 B SRAM statis; ESP8266 gateway sekitar 51.036 B SRAM statis sebelum kebutuhan dinamis TLS. Bukan hasil untuk semua kombinasi modul. Flash cadangan sangat kecil; mulai dari konfigurasi minimum dan ukur build/uji kedua hardware.
-
-### Bukti pengujian dan maintenance sumber
-
-- [CI Nano runtime](https://github.com/tomrzetd/BudakAlit/actions/workflows/nano.yml): VM/host, ekspor editor Blockly headless dan kompiler AVR.
-- [CI legacy adapters / STM32 Telegram / Edge Linux](https://github.com/tomrzetd/BudakAlit/actions/workflows/legacy.yml): uji ekspor, adapter, cross-build BN1 untuk x86/MIPS dan baseline gateway. Hasil build tidak setara uji hardware.
-- Paket utama `core/budakalit.pack` tidak perlu diubah untuk port BN1. Untuk maintenance Nano/Edge: `python tools/pack_nano.py unpack --output nano-src`, edit, lalu `python tools/pack_nano.py pack --src nano-src`. Untuk gateway: `python tools/pack_gateway.py --unpack --src gateway-src`, edit, lalu `python tools/pack_gateway.py --src gateway-src`.
-- Desktop mengemas ketiga paket dan halaman profil; build desktop hanya menguji aplikasi PC, bukan setiap kombinasi firmware board.
 
 ## Untuk siapa ini?
 

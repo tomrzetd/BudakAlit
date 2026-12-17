@@ -35,5 +35,5 @@ function init(family,query){
 let a=init("edge","?board=vocore");assert.equal(a.ids.board.value,"vocore");assert.equal(a.ids.ram.textContent,"32 MB");assert.equal(a.ids.os.textContent,"OpenWrt");
 a=init("edge","?board=edison");assert.equal(a.ids.ram.textContent,"1 GB");
 a=init("nano","?board=edison");assert.equal(a.redirect,"edge.html?board=edison");
-a=init("nano","?board=uno");assert.equal(a.ids.board.value,"uno");assert.equal(a.ids.badge.textContent,"Build AVR lolos");
+a=init("nano","?board=uno");assert.equal(a.ids.board.value,"uno");assert.equal(a.ids.badge.textContent,"AVR · BN1");
 console.log("Edge Linux classification, navigation, both Linux-only ZIP exports, editor branding and PWA/desktop assets PASS");
