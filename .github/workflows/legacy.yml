@@ -1,7 +1,7 @@
-name: Legacy adapters and STM32 Telegram
+name: Legacy adapters and Telegram gateways
 on:
   pull_request:
-    paths: ["core/budakalit-nano.pack", "core/budakalit-stm-tg.pack", "app/nano.js", "index.html", "nano.html", "edge.html", "sw.js", "app/tinycfg.js", "app/exporter.js", "tests/**", "tools/pack_gateway.py", ".github/workflows/legacy.yml"]
+    paths: ["core/budakalit-nano.pack", "core/budakalit-stm-tg.pack", "app/nano.js", "index.html", "nano.html", "edge.html", "sw.js", "app/tinycfg.js", "app/exporter.js", "tests/**", ".github/workflows/legacy.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Export smoke and Telegram core test
         run: |
-          node tests/legacy_export.cjs /tmp/gw
+          node tests/legacy_export.cjs /tmp/gw /tmp/bn-export
           node tests/edge_export.cjs /tmp/edge-export
           make -C /tmp/edge-export/edison/linux
           printf "/info\n" | /tmp/edge-export/edison/linux/budakalit-bn1 --board EDISON
@@ -21,27 +21,25 @@ jobs:
           D=/tmp/gw/arduino/BudakAlit_ESP8266_Bridge/src
           cc -std=c99 -Wall -Wextra -Werror -I"$D" tests/tg_gateway.c "$D/tiny_tg.c" -o /tmp/tg
           /tmp/tg
-          python3 tools/pack_gateway.py --unpack --src /tmp/tg-source
-          python3 tools/pack_gateway.py --src /tmp/tg-source --output /tmp/tg-repacked.pack
-          cmp core/budakalit-stm-tg.pack /tmp/tg-repacked.pack
   esp8266-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
       - run: |
-          node tests/legacy_export.cjs /tmp/gw
+          node tests/legacy_export.cjs /tmp/gw /tmp/bn-export
           URL=https://arduino.esp8266.com/stable/package_esp8266com_index.json
           arduino-cli core update-index --additional-urls "$URL"
           arduino-cli core install esp8266:esp8266@3.1.2 --additional-urls "$URL"
           arduino-cli compile --warnings all --fqbn esp8266:esp8266:generic:eesz=4M,FlashMode=dio,baud=115200 /tmp/gw/arduino/BudakAlit_ESP8266_Bridge
+          arduino-cli compile --warnings all --fqbn esp8266:esp8266:generic:eesz=4M,FlashMode=dio,baud=115200 /tmp/bn-export/arduino/BudakAlit_BN1_Gateway
   stm32-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
       - run: |
-          node tests/legacy_export.cjs /tmp/gw
+          node tests/legacy_export.cjs /tmp/gw /tmp/bn-export
           URL=https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json
           arduino-cli core update-index --additional-urls "$URL"
           arduino-cli core install STMicroelectronics:stm32@3.1.0 --additional-urls "$URL"
@@ -54,7 +52,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: |
-          python3 tools/pack_nano.py unpack --output /tmp/ba
+          node tests/legacy_export.cjs /tmp/gw /tmp/ba bk7238
           python3 -m pip install platformio
           cd /tmp/ba/arduino/BudakAlit_Portable
           pio run

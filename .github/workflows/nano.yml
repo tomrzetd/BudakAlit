@@ -1,7 +1,7 @@
 name: Nano runtime tests
 on:
   pull_request:
-    paths: ["core/budakalit-nano.pack", "tools/pack_nano.py", "nano.html", "app/nano.js", ".github/workflows/nano.yml"]
+    paths: ["core/budakalit-nano.pack", "tests/**", "nano.html", "app/nano.js", ".github/workflows/nano.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and test runtime
+      - name: Test exported runtime
         run: |
-          python3 tools/pack_nano.py unpack --output /tmp/budakalit-nano
+          node tests/legacy_export.cjs /tmp/stm-export /tmp/budakalit-nano
           ASAN_OPTIONS=detect_leaks=0 sh /tmp/budakalit-nano/tests/run_host.sh
-          python3 tools/pack_nano.py pack --src /tmp/budakalit-nano --output /tmp/nano-repacked.pack
-          python3 tools/pack_nano.py unpack --pack /tmp/nano-repacked.pack --output /tmp/nano-repacked
-          diff -r /tmp/budakalit-nano /tmp/nano-repacked
+          D=/tmp/budakalit-nano/arduino/BudakAlit_BN1_Gateway/src
+          cc -std=c99 -Wall -Wextra -Werror -I"$D" /tmp/budakalit-nano/tests/test_bn_gateway.c "$D/bn_gateway.c" "$D/tiny_tg.c" -o /tmp/bn-gateway
+          /tmp/bn-gateway
           node --check app/nano.js
       - uses: arduino/setup-arduino-cli@v2
       - name: Install AVR core and compile
