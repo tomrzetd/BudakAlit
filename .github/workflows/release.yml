@@ -1,0 +1,254 @@
+name: Publish BudakAlit release
+
+# Only explicit release requests on main or version tags can publish.
+# Release assets bypass Actions artifact storage; keep draft until all builds pass.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: [".github/release-request.txt"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "New version tag, e.g. v1.8.1 (main only)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: budakalit-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare release tag and draft
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_EVENT_NAME" == push ]]; then
+            TAG="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            TAG="$INPUT_TAG"
+          elif [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then
+            git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -Fx '.github/release-request.txt'
+            TAG="$(cat .github/release-request.txt)"
+          else
+            echo "Release must be requested on main or by a version tag"; exit 1
+          fi
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-list -n 1 "$TAG")" = "$GITHUB_SHA"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          else
+            flags=()
+            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft "${flags[@]}" \
+              --title "BudakAlit $TAG" --notes-file .github/release-notes.md
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows-x86_64
+          - os: ubuntu-22.04
+            label: linux-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prepare frontend
+        run: npm --prefix desktop run frontend
+
+      - name: Verify bundled board profiles and exports
+        shell: bash
+        run: |
+          node tests/edge_export.cjs
+          node tests/legacy_export.cjs
+          node tests/export_ui.cjs
+          for f in index.html nano.html edge.html usb.html perintah.html manifest.webmanifest sw.js app/export-ui.js docs/gambar/qris-dukungan.png core/budakalit.pack core/budakalit-nano.pack core/budakalit-stm-tg.pack; do
+            cmp "$f" "desktop/frontend/$f"
+          done
+
+      - name: Browser export UI smoke test
+        if: matrix.os == 'ubuntu-22.04'
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ba-browser-test" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/ba-browser-test/node_modules"
+          if command -v google-chrome >/dev/null; then
+            export BA_BROWSER_EXECUTABLE="$(command -v google-chrome)"
+          else
+            node "$NODE_PATH/playwright/cli.js" install --with-deps chromium
+          fi
+          node tests/export_browser.cjs
+
+      - name: Set release version
+        shell: bash
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          node -e 'const fs=require("fs");const f="desktop/src-tauri/tauri.conf.json";const j=JSON.parse(fs.readFileSync(f));j.version=process.env.TAG.slice(1);fs.writeFileSync(f,JSON.stringify(j,null,2)+"\n");console.log("Desktop version:",j.version,"commit:",process.env.GITHUB_SHA)'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf build-essential curl wget file libssl-dev libgtk-3-dev libayatana-appindicator3-dev
+
+      - name: Build desktop installers
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+
+      - name: Collect Windows packages
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp desktop/src-tauri/target/release/bundle/nsis/*-setup.exe dist/
+          cp desktop/src-tauri/target/release/budakalit-desktop.exe dist/BudakAlit-Configurator-portable-x86_64.exe
+
+      - name: Collect Linux packages
+        if: matrix.os == 'ubuntu-22.04'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp desktop/src-tauri/target/release/bundle/deb/*.deb dist/
+          cp desktop/src-tauri/target/release/bundle/appimage/*.AppImage dist/
+
+      - name: Upload desktop files directly to draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(dist/*)
+          test "${#files[@]}" -eq 2
+          for f in "${files[@]}"; do test -s "$f"; done
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+  usb:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Build default-deny RP2040 firmware
+        run: |
+          URL=https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install rp2040:rp2040@6.5.0 --additional-urls "$URL"
+          mkdir -p /tmp/ba-usb-artifacts dist
+          arduino-cli compile --fqbn rp2040:rp2040:rpipico --output-dir /tmp/ba-usb-artifacts ports/usb-rp2040/firmware/USB_IO
+          cp /tmp/ba-usb-artifacts/*.uf2 dist/BudakAlit-USB-RP2040-default-deny.uf2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Build native Android companion (debug)
+        run: |
+          gradle -p ports/usb-rp2040/android :app:assembleDebug --no-daemon
+          cp ports/usb-rp2040/android/app/build/outputs/apk/debug/*.apk dist/BudakAlit-USB-Android-debug.apk
+      - name: Validate USB protocol
+        run: |
+          node tests/usb_export.cjs
+          g++ -std=c++11 -Wall -Wextra -Werror tests/usb_protocol.cpp -o /tmp/usb-protocol
+          /tmp/usb-protocol
+          python3 tests/usb_protocol.py
+          javac -d /tmp/usb-java ports/usb-rp2040/android/app/src/main/java/id/budakalit/usb/Protocol.java tests/UsbProtocolTest.java
+          java -cp /tmp/usb-java id.budakalit.usb.UsbProtocolTest
+      - name: Upload USB packages to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          test -s dist/BudakAlit-USB-RP2040-default-deny.uf2
+          test -s dist/BudakAlit-USB-Android-debug.apk
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release upload "$TAG" dist/*.uf2 dist/*.apk --repo "$GITHUB_REPOSITORY" --clobber
+
+  publish:
+    needs: [prepare, build, usb]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Verify six packages before publication
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets > release.json
+          node - <<'JS'
+          const r = require('./release.json');
+          if (!r.isDraft) throw Error('Refusing to alter a published release');
+          const assets = r.assets.filter(a => a.size > 0).map(a => a.name);
+          const expected = [
+            /-setup\.exe$/, /^BudakAlit-Configurator-portable-x86_64\.exe$/,
+            /\.deb$/, /\.AppImage$/,
+            /^BudakAlit-USB-RP2040-default-deny\.uf2$/,
+            /^BudakAlit-USB-Android-debug\.apk$/
+          ];
+          if (assets.length !== 6 || expected.some(pattern => assets.filter(a => pattern.test(a)).length !== 1)) {
+            throw Error('Missing or unexpected release packages: ' + assets.join(', '));
+          }
+          console.log('Validated release packages:', assets.join(', '));
+          JS
+          if [[ "$TAG" == *-* ]]; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+          else
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi

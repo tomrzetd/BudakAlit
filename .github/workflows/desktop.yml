@@ -1,13 +1,10 @@
 name: Desktop build
 
 # PR/main: compile and verify preview installers without consuming artifact quota.
-# Manual builds: upload preview artifacts; version tags retain release publication.
-# Version tag push: publish the same artifacts to GitHub Releases after both builds pass.
-# Manual run: artifacts only (even if a tag is selected).
+# Manual builds: upload preview artifacts. Versioned releases use release.yml.
 on:
   push:
     branches: [main]
-    tags: ["v*"]
     paths:
       - 'index.html'
       - 'nano.html'
@@ -49,7 +46,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -144,7 +141,7 @@ jobs:
           cp desktop/src-tauri/target/release/bundle/appimage/*.AppImage dist/
 
       - name: Upload artifacts
-        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: budakalit-desktop-${{ matrix.label }}
@@ -153,38 +150,3 @@ jobs:
           overwrite: true
           retention-days: 3
 
-  publish:
-    needs: build
-    if: github.event_name == 'push' && github.ref_type == 'tag'
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: budakalit-desktop-*
-          path: dist
-          merge-multiple: true
-
-      - name: Publish versioned release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          shopt -s nullglob
-          files=(dist/*-setup.exe dist/BudakAlit-Configurator-portable-x86_64.exe dist/*.deb dist/*.AppImage)
-          test "${#files[@]}" -ge 4
-          test -s dist/BudakAlit-Configurator-portable-x86_64.exe
-          compgen -G 'dist/*-setup.exe' >/dev/null
-          compgen -G 'dist/*.deb' >/dev/null
-          compgen -G 'dist/*.AppImage' >/dev/null
-          TAG="$GITHUB_REF_NAME"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
-          else
-            release_flags=()
-            if [[ "${TAG%%+*}" == *-* ]]; then release_flags+=(--prerelease); fi
-            gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag "${release_flags[@]}" \
-              --title "BudakAlit $TAG" \
-              --notes "BudakAlit Configurator for Windows and Linux (x86_64). Windows: NSIS installer or portable EXE. Linux: AppImage or DEB."
-          fi

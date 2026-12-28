@@ -43,6 +43,7 @@ function testUI(board,mode="desktop") {
   const dialog=t.el("ba-export-qris");
   assert(dialog.open);
   assert(dialog.innerHTML.includes("docs/gambar/qris-dukungan.png")&&dialog.innerHTML.includes("ID1026641975259")&&dialog.innerHTML.includes("https://www.paypal.com/donate/"));
+  for(const label of ["1. QRIS","2. PayPal","jatihisivalley@gmail.com","Donasi bukan syarat ekspor","tidak menyimpan data pembayaran"]) assert(dialog.innerHTML.includes(label),board+": missing "+label);
   t.el("ba-qris-cancel").onclick();
   assert(!dialog.open);assert.deepEqual(t.events,["modal"]);
   t.el("export").onclick();
@@ -80,6 +81,7 @@ function testUI(board,mode="desktop") {
  assert.equal(pickerCancel.events.length,2);assert.equal(pickerCancel.el("status").textContent,"Simpan dibatalkan.");
  // Main Tiny3 retains its existing donation gate and native Save flow.
  const main=read("index.html");
+ for(const label of ["1. QRIS","2. PayPal","jatihisivalley@gmail.com","Donasi bukan syarat ekspor","tidak menyimpan data pembayaran"]) assert(main.includes(label));
  assert(main.includes('id="qrisGo"'));assert(main.includes('$("write").onclick = () => { if (exportBlock(last)) return; openQris(true); }'));
  assert(main.includes('$("qrisGo").onclick = async () => { closeQris(); await (window.__exportImpl || exportWeb)(); };'));
  for(const page of ["nano.html","edge.html"])assert(read(page).indexOf('app/export-ui.js')<read(page).indexOf('app/nano.js')&&read(page).includes('app/export-ui.js'));

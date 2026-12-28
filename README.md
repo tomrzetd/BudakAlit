@@ -10,11 +10,12 @@ Repo ini berisi **konfigurator** untuk memilih board dan runtime, mengatur modul
 
 ## Coba sekarang
 
-Tiga cara memakai, dari satu konfigurator yang sama:
+Tiga cara memakai konfigurator yang sama, ditambah aplikasi pendamping Android USB OTG:
 
 - 🌐 **Web** — buka langsung di browser: **[tomrzetd.github.io/BudakAlit](https://tomrzetd.github.io/BudakAlit/)**
 - 📲 **Pasang sebagai aplikasi (PWA)** — buka tautan di atas di Chrome/Edge, klik ikon **Install** / tombol **⬇ Pasang**. Jalan **luring**.
 - 🖥️ **Aplikasi desktop (Windows / Linux)** — unduh dari **[Releases terbaru](https://github.com/tomrzetd/BudakAlit/releases/latest)** (installer atau versi portable). Versi desktop bisa **mendeteksi build/flash tools di komputermu lalu build & flash firmware** langsung, lengkap dengan **terminal serial** untuk memantau dan mengobrol dengan papan (tidak bisa dilakukan versi web).
+- 🤖 **Android USB OTG (eksperimental)** — APK debug pendamping BN1/USB GPIO dan firmware UF2 RP2040 default-deny tersedia melalui rilis v1.8.0 setelah build selesai. Bukan port Tiny3 untuk Android. Ikuti [panduan USB Host](ports/usb-rp2040/README.md) sebelum menyambungkan perangkat.
 
 ### Alur konfigurator
 
@@ -158,7 +159,7 @@ Untuk board eksperimental, jangan menebak pin atau menganggap seluruh fungsi PWM
 
 **MCU seharga Rp10 ribuan dapat menjadi perangkat IoT tanpa LLM, Wi-Fi atau TLS sendiri**, sepanjang port BN1 dan UART pada modul bekerja. ESP8266 tambahan bertugas sebagai gateway Telegram dan menangani seluruh jaringan; MCU tetap menjalankan CLI, GPIO dan program Blockly secara lokal.
 
-Di Configurator Nano, pilih board dan centang **Gateway ESP8266 + Bot Telegram** sebelum ekspor. ZIP berisi firmware target, firmware gateway yang dibuild terpisah, dan panduan `docs/BN1_TELEGRAM.md`. Pilihan ini mencakup Uno/Nano AVR, CH592F, BK7238, JL AC6965A MT6261DA dan BK7252N (port modul murah tetap eksperimental; BK7252N Verify only, gateway belum diuji). Harga tersebut hanya konteks harga modul MCU, belum termasuk ESP8266, regulator dan komponen lain.
+Di Configurator Nano, pilih board dan centang **Gateway ESP8266 + Bot Telegram** sebelum ekspor. ZIP berisi firmware target, firmware gateway yang dibuild terpisah, dan panduan `docs/BN1_TELEGRAM.md`. Pilihan ini mencakup Uno/Nano AVR, CH592F, BK7238, JL AC6965A, MT6261DA dan BK7252N (port modul murah tetap eksperimental; BK7252N Verify only, gateway belum diuji). Harga tersebut hanya konteks harga modul MCU, belum termasuk ESP8266, regulator dan komponen lain.
 
 - Kontrol: `on led`, `off led`, `read led`, `adc sensor`, `pwm lamp 40`, `run`, `stop` — alias pin wajib diizinkan secara eksplisit dan fitur periferal bergantung port.
 - Blockly: ambil ID Telegram (`event 1` … `event 32767`) dan kirim ID notifikasi. VM tetap otonom ketika jaringan terputus; kotak pesan RAM satu slot, tanpa jaminan pengiriman.
@@ -216,21 +217,24 @@ Konfigurasi baseline S, tanpa modul opsional, lolos build STM32: sekitar 978.660
 
 Guru, siswa, dan penghobi yang ingin mengenalkan **AI + elektronika** dengan perangkat murah dengan opsi **sepenuhnya luring** (kecuali fitur jaringan yang dipilih). Cocok untuk kelas Informatika/Prakarya: aman, tidak meminta data siswa, dan jalan tanpa langganan apa pun.
 
-## Dukung pengembang
+## Dukung pengembangan BudakAlit
 
-BudakAlit gratis untuk dicoba dan dipelajari. Kalau bermanfaat dan kamu ingin membantu biaya riset (board uji, komponen, LCD, listrik, hosting), dukungan sekecil apa pun sangat berarti dan mempercepat fitur berikutnya.
+BudakAlit hadir untuk guru, siswa, dan penghobi elektronika yang ingin belajar AI dan pemrograman perangkat dengan biaya terjangkau. Konfigurator dan ekspor sumber gratis untuk dicoba dan dipelajari. Dukungan bersifat sukarela, bukan syarat untuk menggunakan aplikasi atau mengekspor ZIP. Berbagi BudakAlit, mencoba board, dan menyampaikan masukan juga merupakan bentuk dukungan yang berarti.
 
-### QRIS
+Bagi yang berkenan mendukung pengembangan, donasi membantu pengadaan board uji, sensor, komponen elektronik, pengembangan firmware, dokumentasi, dan hosting. Tersedia dua kanal dukungan pribadi pengembang (bukan rekening sekolah atau dinas):
+
+### 1. QRIS
 
 <p align="center"><img src="docs/gambar/qris-dukungan.png" alt="QRIS dukungan BudakAlit" width="260"></p>
 
-Penerima di aplikasi pembayaran harus **Kamonesan, Apps & Embedde** (Kuningan), **NMID `ID1026641975259`**. Bisa dibayar dari GoPay / OVO / DANA / ShopeePay / m‑banking. Kalau nama yang muncul berbeda, jangan lanjutkan dan kabari lewat Issue.
+Pastikan nama penerima di aplikasi pembayaran adalah **Kamonesan, Apps & Embedde** (Kuningan), **NMID `ID1026641975259`**. Jika berbeda, mohon tidak melanjutkan transaksi dan sampaikan melalui [GitHub Issues](https://github.com/tomrzetd/BudakAlit/issues).
 
-### PayPal
+### 2. PayPal
 
-Untuk dukungan internasional, gunakan [Dukung pengembangan melalui PayPal (USD)](https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&currency_code=USD) — kanal yang sama dengan PILAR Hub. QRIS dan PayPal sukarela; klik **Lanjut ekspor .zip** tanpa transaksi jika ingin langsung mencoba.
+- [Dukung pengembangan melalui PayPal](https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&currency_code=USD)
+- Akun tujuan: `jatihisivalley@gmail.com`
 
-Tidak bisa berdonasi? Beri ⭐ pada repo ini dan bagikan ke guru/teman — itu pun sangat membantu.
+Pembayaran diproses oleh layanan pihak ketiga dan memerlukan koneksi internet. BudakAlit tidak menyimpan data pembayaran. Klik **Lanjut ekspor .zip** tanpa transaksi jika ingin langsung mencoba.
 
 ## Pembuat
 
