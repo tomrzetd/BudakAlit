@@ -14,6 +14,10 @@ jobs:
         run: |
           node tests/legacy_export.cjs /tmp/gw /tmp/bn-export
           node tests/edge_export.cjs /tmp/edge-export
+          node tests/recycled_ports.cjs
+          make -C /tmp/edge-export/uz801/linux CFLAGS="-O2 -Wall -Wextra -Werror"
+          python3 tests/uz801_bridge.py /tmp/edge-export/uz801/linux
+          sh -n /tmp/edge-export/uz801/linux/inventory.sh
           make -C /tmp/edge-export/edison/linux
           printf "/info\n" | /tmp/edge-export/edison/linux/budakalit-bn1 --board EDISON
           make -C /tmp/edge-export/vocore/linux
@@ -63,9 +67,12 @@ jobs:
       - run: |
           node tests/edge_export.cjs /tmp/edge-export
           sudo apt-get update
-          sudo apt-get install -y gcc-mipsel-linux-gnu gcc-i686-linux-gnu
+          sudo apt-get install -y gcc-mipsel-linux-gnu gcc-i686-linux-gnu gcc-aarch64-linux-gnu
           make -C /tmp/edge-export/vocore/linux CC=mipsel-linux-gnu-gcc
           file /tmp/edge-export/vocore/linux/budakalit-bn1
           make -C /tmp/edge-export/edison/linux CC=i686-linux-gnu-gcc
           file /tmp/edge-export/edison/linux/budakalit-bn1
+          make -C /tmp/edge-export/uz801/linux CC=aarch64-linux-gnu-gcc
+          file /tmp/edge-export/uz801/linux/budakalit-bn1
         # Compiles generic Debian ABI, not a promise of target firmware compatibility.
+
