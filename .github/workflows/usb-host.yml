@@ -35,8 +35,9 @@ jobs:
           arduino-cli core install rp2040:rp2040@6.5.0 --additional-urls "$URL"
           mkdir -p /tmp/ba-usb-artifacts
           arduino-cli compile --fqbn rp2040:rp2040:rpipico --output-dir /tmp/ba-usb-artifacts ports/usb-rp2040/firmware/USB_IO
-          sed -i 's/BA_GPIO_MASK 0u/BA_GPIO_MASK (1u<<15)/;s/BA_ENABLE_I2C 0/BA_ENABLE_I2C 1/;s/BA_ENABLE_SPI 0/BA_ENABLE_SPI 1/' ports/usb-rp2040/firmware/USB_IO/config.h
-          arduino-cli compile --fqbn rp2040:rp2040:rpipico ports/usb-rp2040/firmware/USB_IO
+          cp -R ports/usb-rp2040/firmware/USB_IO /tmp/USB_IO
+          sed -i 's/BA_GPIO_MASK 0u/BA_GPIO_MASK (1u<<15)/;s/BA_ENABLE_I2C 0/BA_ENABLE_I2C 1/;s/BA_ENABLE_SPI 0/BA_ENABLE_SPI 1/' /tmp/USB_IO/config.h
+          arduino-cli compile --fqbn rp2040:rp2040:rpipico /tmp/USB_IO
           node tests/usb_export.cjs /tmp/rp2040-bn1
           arduino-cli compile --fqbn rp2040:rp2040:rpipico /tmp/rp2040-bn1/arduino/BudakAlit_Portable
       - uses: actions/upload-artifact@v4
@@ -57,7 +58,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
       - run: gradle -p ports/usb-rp2040/android :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch'
