@@ -83,7 +83,7 @@ pre{white-space:pre-wrap;font:12px/1.45 ui-monospace,Consolas,monospace;backgrou
 /* ---- modal dukungan (QRIS) ---- */
 .modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal-box{background:var(--card);color:var(--ink);border-radius:16px;max-width:460px;width:100%;padding:22px;position:relative;box-shadow:0 10px 40px #0007;max-height:92vh;overflow:auto}
-.modal-box h3{margin:0 0 8px;font-size:20px}.modal-x{position:absolute;right:10px;top:10px;min-height:36px;padding:0 10px;border-radius:10px}
+.modal-box h3{margin:0 35px 8px 0;font-size:20px}.modal-x{position:absolute;right:10px;top:10px;min-height:36px;padding:0 10px;border-radius:10px}
 .qris-card{border:2px dashed var(--cu);border-radius:12px;padding:14px;text-align:center;margin:12px 0}
 .qris-card img{max-width:240px;width:100%;height:auto;border-radius:8px}
 .qris-id{margin:8px 0 2px;font-size:14px}.qris-card small{color:var(--mute);display:block}
@@ -163,17 +163,19 @@ html.appshell .sitemap{display:none}
 <div id="qris" class="modal" hidden>
   <div class="modal-box">
     <button class="modal-x" id="qrisX" aria-label="Tutup">✕</button>
-    <h3 id="qrisHead">❤ Dukung pengembang BudakAlit</h3>
+    <h3 id="qrisHead">❤ Dukung pengembangan BudakAlit</h3>
     <p id="qrisMsg">BudakAlit gratis untuk dicoba dan dipelajari.</p>
-    <p>Kalau bermanfaat dan ingin membantu biaya riset (board uji, komponen, LCD, listrik, hosting), dukungan sekecil apa pun sangat berarti dan mempercepat fitur berikutnya.</p>
+    <p>Dukungan sukarela membantu pengadaan board uji, sensor, komponen, dokumentasi, firmware, dan hosting. Ini kanal pribadi pengembang, bukan rekening sekolah atau dinas.</p>
+    <h4>1. QRIS</h4>
     <div class="qris-card">
       <img id="qrisImg" src="docs/gambar/qris-dukungan.png" alt="QRIS dukungan BudakAlit" onerror="this.hidden=true;document.getElementById('qrisNoimg').hidden=false">
       <p id="qrisNoimg" hidden style="color:var(--mute)">QRIS tidak dapat dimuat. Penerima &amp; NMID di bawah tetap berlaku.</p>
       <p class="qris-id">Penerima: <b>Kamonesan, Apps &amp; Embedde</b> (Kuningan)<br>NMID <b>ID1026641975259</b></p>
-      <small>Scan dari GoPay / OVO / DANA / ShopeePay / m-banking. Pastikan nama penerima sama persis sebelum membayar.</small>
+      <small>Pastikan nama penerima dan NMID sama. Jika berbeda, jangan lanjutkan transaksi.</small>
     </div>
-    <p style="text-align:center"><b><a href="https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&amp;currency_code=USD" target="_blank" rel="noopener noreferrer">Dukung lewat PayPal (USD)</a></b></p>
-        <p style="font-size:13px;color:var(--mute)">Tidak bisa berdonasi? Bantu dengan memberi ⭐ di repo GitHub dan membagikannya ke guru/teman. Terima kasih!</p>
+    <h4>2. PayPal</h4>
+    <p><a href="https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&amp;currency_code=USD" target="_blank" rel="noopener noreferrer">Dukung pengembangan melalui PayPal</a><br>Akun tujuan: <code>jatihisivalley@gmail.com</code></p>
+    <p style="font-size:13px;color:var(--mute)">Pembayaran melalui pihak ketiga memerlukan internet. BudakAlit tidak menyimpan data pembayaran. Donasi bukan syarat ekspor; berbagi dan memberi masukan juga berarti.</p>
     <div class="modal-act"><button id="qrisOk">Tutup</button><button class="pri" id="qrisGo" hidden>⬇ Lanjut ekspor .zip</button></div>
   </div>
 </div>
@@ -311,7 +313,7 @@ window.__exportImpl = exportWeb;
 $("write").onclick = () => { if (exportBlock(last)) return; openQris(true); };
 // modal dukungan
 function openQris(forExport) {
-  $("qrisHead").textContent = forExport ? "❤ Sebelum mengekspor…" : "❤ Dukung pengembang BudakAlit";
+  $("qrisHead").textContent = "❤ Dukung pengembangan BudakAlit";
   $("qrisMsg").textContent = forExport ? "Ekspor sumber BudakAlit gratis. Kalau bermanfaat, dukung pengembang lewat QRIS atau PayPal — atau langsung lanjut ekspor."
                                        : "BudakAlit gratis untuk dicoba dan dipelajari.";
   $("qrisGo").hidden = !forExport; $("qrisOk").textContent = forExport ? "Batal" : "Tutup";

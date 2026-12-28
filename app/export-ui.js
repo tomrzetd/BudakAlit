@@ -1,4 +1,4 @@
-/* Save/export UI for Nano and Edge. Native Tauri saves never depend on a Blob download. */
+/* Save/export UI for Nano, Edge and USB Host. Native Tauri saves never depend on a Blob download. */
 (function (root) {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -15,17 +15,19 @@
     d.innerHTML = `
       <div class="ba-qris-box">
         <button id="ba-qris-x" class="ba-qris-x" type="button" aria-label="Tutup">✕</button>
-        <h3 id="ba-qris-title">❤ Sebelum mengekspor…</h3>
+        <h3 id="ba-qris-title">❤ Dukung pengembangan BudakAlit</h3>
         <p>Ekspor sumber BudakAlit gratis. Kalau bermanfaat, dukung pengembang lewat QRIS atau PayPal — atau langsung lanjut ekspor.</p>
-        <p>Kalau bermanfaat dan ingin membantu biaya riset (board uji, komponen, LCD, listrik, hosting), dukungan sekecil apa pun sangat berarti dan mempercepat fitur berikutnya.</p>
+        <p>Dukungan sukarela membantu pengadaan board uji, sensor, komponen, dokumentasi, firmware, dan hosting. Ini kanal pribadi pengembang, bukan rekening sekolah atau dinas.</p>
+        <h4>1. QRIS</h4>
         <div class="ba-qris-card">
           <img id="ba-qris-img" src="docs/gambar/qris-dukungan.png" alt="QRIS dukungan BudakAlit">
           <p id="ba-qris-noimg" hidden>QRIS tidak dapat dimuat. Penerima &amp; NMID di bawah tetap berlaku.</p>
           <p class="ba-qris-id">Penerima: <b>Kamonesan, Apps &amp; Embedde</b> (Kuningan)<br>NMID <b>ID1026641975259</b></p>
-          <small>Scan dari GoPay / OVO / DANA / ShopeePay / m-banking. Pastikan nama penerima sama persis sebelum membayar.</small>
+          <small>Pastikan nama penerima dan NMID sama. Jika berbeda, jangan lanjutkan transaksi.</small>
         </div>
-        <p style="text-align:center"><b><a href="https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&amp;currency_code=USD" target="_blank" rel="noopener noreferrer">Dukung lewat PayPal (USD)</a></b></p>
-        <p class="ba-qris-note">Tidak bisa berdonasi? Bantu dengan memberi ⭐ di repo GitHub dan membagikannya ke guru/teman. Terima kasih!</p>
+        <h4>2. PayPal</h4>
+        <p><a href="https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&amp;currency_code=USD" target="_blank" rel="noopener noreferrer">Dukung pengembangan melalui PayPal</a><br>Akun tujuan: <code>jatihisivalley@gmail.com</code></p>
+        <p class="ba-qris-note">Pembayaran melalui pihak ketiga memerlukan internet. BudakAlit tidak menyimpan data pembayaran. Donasi bukan syarat ekspor; berbagi dan memberi masukan juga berarti.</p>
         <div class="ba-qris-actions">
           <button id="ba-qris-cancel" type="button" autofocus>Batal</button>
           <button id="ba-qris-go" class="primary" type="button">⬇ Lanjut ekspor .zip</button>
@@ -35,7 +37,7 @@
     css.textContent = "#ba-export-qris{box-sizing:border-box;border:0;border-radius:16px;padding:0;width:min(460px,calc(100% - 32px));max-width:100%;max-height:92vh;max-height:92dvh;margin:auto;overflow:auto;background:white;color:#243a30;box-shadow:0 10px 40px #0007;font:15px system-ui,sans-serif}" +
       "#ba-export-qris::backdrop{background:#0009}#ba-export-qris:not([open]){display:none}" +
       "#ba-export-qris .ba-qris-box{padding:22px;position:relative}#ba-export-qris h3{margin:0 35px 10px 0;font-size:20px}" +
-      "#ba-export-qris p{line-height:1.5;margin:12px 0}#ba-export-qris .ba-qris-x{position:absolute;right:10px;top:10px;min-height:36px;padding:0 10px;border-radius:10px}" +
+      "#ba-export-qris h4{margin:14px 0 6px;font-size:15px}#ba-export-qris p{line-height:1.5;margin:12px 0}#ba-export-qris .ba-qris-x{position:absolute;right:10px;top:10px;min-height:36px;padding:0 10px;border-radius:10px}" +
       "#ba-export-qris .ba-qris-card{border:2px dashed #c39136;border-radius:12px;padding:14px;text-align:center;margin:12px 0}" +
       "#ba-export-qris .ba-qris-card img{max-width:240px;width:100%;height:auto;border-radius:8px}" +
       "#ba-export-qris .ba-qris-id{margin:8px 0 2px;font-size:14px}#ba-export-qris small,#ba-export-qris .ba-qris-note{color:#587067;font-size:13px;display:block}" +

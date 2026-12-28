@@ -27,6 +27,9 @@ const server=http.createServer((q,r)=>{
   const gateway=["bk7238","mt6261da"].includes(board);if(gateway)await page.locator("#gateway").check();
   await page.locator("#export").click();
   assert(await page.locator("#ba-export-qris").isVisible());
+  const donation=page.locator("#ba-export-qris");
+  assert((await donation.innerText()).includes("jatihisivalley@gmail.com"));
+  assert.equal(await donation.locator("a").getAttribute("href"),"https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&currency_code=USD");
   await page.locator("#ba-qris-img").evaluate(async el=>{await el.decode()});
   assert.equal(await page.locator("#ba-qris-img").evaluate(el=>el.naturalWidth),298);
   assert.equal(await page.evaluate(()=>calls.length),0);
