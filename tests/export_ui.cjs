@@ -5,7 +5,7 @@ const read = p => fs.readFileSync(path.join(root,p),"utf8");
 const ff = require(path.join(root,"vendor/fflate.min.js"));
 const pack = fs.readFileSync(path.join(root,"core/budakalit-nano.pack"));
 const nano = require(path.join(root,"app/nano.js"));
-const profiles = ["uno","nano","nano-old","ch592f","bk7238","jl6965a","edison","vocore"];
+const profiles = ["uno","nano","nano-old","ch592f","bk7238","jl6965a","mt6261da","edison","vocore","uz801"];
 
 function testUI(board,mode="desktop") {
  const ids = {}, events = [], dest = {value:"/tmp/example.zip"}, failure = {value:false};
@@ -86,3 +86,4 @@ function testUI(board,mode="desktop") {
  assert(read("sw.js").includes('"app/export-ui.js"'));
  console.log("QRIS gate, cancel/Esc, native ZIP and editor, browser picker/download, missing bridge and save failure PASS");
 })().catch(e=>{console.error(e);process.exit(1);});
+
