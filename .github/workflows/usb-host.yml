@@ -1,0 +1,89 @@
+name: USB Host RP2040 and Android
+on:
+  pull_request:
+    paths: ["ports/usb-rp2040/**", "app/usb.js", "app/nano.js", "usb.html", "sw.js", "tests/usb_*", "tests/UsbProtocolTest.java", ".github/workflows/usb-host.yml"]
+  push:
+    branches: [main]
+    paths: ["ports/usb-rp2040/**", "app/usb.js", "app/nano.js", "usb.html", "sw.js", "tests/usb_*", "tests/UsbProtocolTest.java", ".github/workflows/usb-host.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          node tests/usb_export.cjs
+          g++ -std=c++11 -Wall -Wextra -Werror tests/usb_protocol.cpp -o /tmp/usb-protocol
+          /tmp/usb-protocol
+          python3 tests/usb_protocol.py
+          javac -d /tmp/usb-java ports/usb-rp2040/android/app/src/main/java/id/budakalit/usb/Protocol.java tests/UsbProtocolTest.java
+          java -cp /tmp/usb-java id.budakalit.usb.UsbProtocolTest
+  rp2040:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          URL=https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install rp2040:rp2040@6.5.0 --additional-urls "$URL"
+          mkdir -p /tmp/ba-usb-artifacts
+          arduino-cli compile --fqbn rp2040:rp2040:rpipico --output-dir /tmp/ba-usb-artifacts ports/usb-rp2040/firmware/USB_IO
+          cp -R ports/usb-rp2040/firmware/USB_IO /tmp/USB_IO
+          sed -i 's/BA_GPIO_MASK 0u/BA_GPIO_MASK (1u<<15)/;s/BA_ENABLE_I2C 0/BA_ENABLE_I2C 1/;s/BA_ENABLE_SPI 0/BA_ENABLE_SPI 1/' /tmp/USB_IO/config.h
+          arduino-cli compile --fqbn rp2040:rp2040:rpipico /tmp/USB_IO
+          node tests/usb_export.cjs /tmp/rp2040-bn1
+          arduino-cli compile --fqbn rp2040:rp2040:rpipico /tmp/rp2040-bn1/arduino/BudakAlit_Portable
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: budakalit-usb-rp2040-default-deny
+          path: /tmp/ba-usb-artifacts/*.uf2
+          if-no-files-found: error
+          retention-days: 3
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - run: gradle -p ports/usb-rp2040/android :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: budakalit-usb-android-debug
+          path: ports/usb-rp2040/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 3
+          if-no-files-found: error
+  bk7252n-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: tomrzetd/ArduBeken-Vision
+          ref: 7d391c63c71ce26aa813cbefd67f6286c2a899be
+          path: arduvision
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+          export ARDUINO_DIRECTORIES_USER="$RUNNER_TEMP/bk-sketchbook"
+          python3 arduvision/tools/install.py --sketchbook "$ARDUINO_DIRECTORIES_USER"
+          node tests/usb_export.cjs /tmp/rp2040-bn1 /tmp/bk7252n-bn1
+          arduino-cli compile --fqbn tomrzetd:bk7252:a9_bk7252n_compile --build-path /tmp/bk-build /tmp/bk7252n-bn1/arduino/BudakAlit_Portable
+          python3 arduvision/hardware/tomrzetd/bk7252/tools/bkimage.py verify /tmp/bk-build/BudakAlit_Portable.ino.bin

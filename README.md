@@ -18,10 +18,10 @@ Tiga cara memakai, dari satu konfigurator yang sama:
 
 ### Alur konfigurator
 
-1. Buka konfigurator lewat salah satu cara di atas (web / PWA / desktop). Pilih keluarga **AI / Tiny3**, **[Nano / MCU](nano.html)**, atau **[Edge Linux](edge.html)** sesuai matriks di bawah.
+1. Buka konfigurator lewat salah satu cara di atas (web / PWA / desktop). Pilih keluarga **AI / Tiny3**, **[Nano / MCU](nano.html)**, **[Edge Linux](edge.html)**, atau **[USB Host](usb.html)** sesuai matriks di bawah.
 2. Untuk Tiny3: **pilih board** → **centang modul/sensor** → pin dibagi otomatis, bentrok & memori dicek langsung.
 3. Buka tab **🔌 Papan Rangkai** untuk melihat kabel pin bergaya *breadboard* dan memindah‑mindah komponen.
-4. Klik **Ekspor .zip** → modal QRIS dukungan → **Lanjut ekspor .zip** (donasi sukarela; tanpa pembayaran pun bisa lanjut). Nano dan Edge mendukung dialog Simpan di desktop, serta picker browser yang tersedia / unduhan standar di browser lain. Untuk Tiny3, hasilnya `budakalit_<board>_<waktu>.zip` berisi sumber + model + konfigurasi build. Untuk Nano/Edge, hasilnya ZIP BN1 khusus board, tanpa bobot model.
+4. Klik **Ekspor .zip** → modal QRIS / PayPal dukungan → **Lanjut ekspor .zip** (donasi sukarela; tanpa pembayaran pun bisa lanjut). Nano dan Edge mendukung dialog Simpan di desktop, serta picker browser yang tersedia / unduhan standar di browser lain. Untuk Tiny3, hasilnya `budakalit_<board>_<waktu>.zip` berisi sumber + model + konfigurasi build. Untuk Nano/Edge, hasilnya ZIP BN1 khusus board, tanpa bobot model.
 5. Ekstrak. Untuk ekspor Tiny3 MCU, ikuti skrip build di ZIP (`build.bat` / `build.sh`) atau Arduino IDE. Pada profil Tiny3 yang didukung bridge desktop, gunakan **🛠 Build & Flash**. Untuk Orange Pi / Jetson salin folder ke board dan ikuti `BUILD.txt`/Makefile; untuk BN1 Nano / Edge, ikuti `BUILD.txt` dari ekspor (toolchain board terpisah). Belum semua target BN1 memiliki build/flash satu klik di desktop.
 
 ## Kenapa model bahasa bisa muat di mikrokontroler?
@@ -148,6 +148,8 @@ Buka **[Nano / MCU](nano.html)**. Bytecode BN1 berjalan pada MCU melalui runtime
 | **CH592F (QingKe RISC-V4C)** | Eksperimen kontrol deterministik modul murah | Adapter Arduino eksperimental; core/vendor dan pinmap unit aktual harus diverifikasi. GPIO allowlist kosong secara default. BLE khusus chip belum terintegrasi. |
 | **BK7238** | CLI/BN1 dan GPIO modul murah | Build adapter dengan LibreTiny 1.14.0 lolos CI; sekitar 201.996 B flash / 56.044 B RAM statis termasuk core. Adapter BKduino/board fisik belum divalidasi; allowlist wajib diisi; Wi-Fi/BLE khusus belum terintegrasi. |
 | **JieLi JL AC6965A** | Eksperimen CLI/BN1 dan GPIO modul Bluetooth murah | Adapter Arduino eksperimental; SDK/core yang sesuai dan pemetaan pin wajib diverifikasi. Audio, BLE dan fitur Bluetooth khusus belum terintegrasi. Allowlist kosong secara default. |
+| **BK7252N A9 camera** | Eksperimen BN1 CLI dan pemanfaatan ulang kamera murah | [ArduBeken-Vision](https://github.com/tomrzetd/ArduBeken-Vision), FQBN `tomrzetd:bk7252:a9_bk7252n_compile` (Verify only). Backup FAL terbaca, loader/recovery dan eksekusi firmware baru belum terbukti. Tidak ada kamera/Wi-Fi/ADC/PWM/flash otomatis. |
+| **RP2040 Pico (USB BN1)** | Blockly VM lokal dari PC/Android sebagai host | Arduino-Pico, native USB CDC. Allowlist kosong; uji fisik masih diperlukan. Bukan firmware BA-USB1 biner. |
 | **MediaTek MT6261DA (smartwatch)** | BN1 CLI/Blockly, eksperimen perangkat wearable murah | WizIO-MTK Arduino PlatformIO compile probe (referensi M66, bukan board smartwatch); ARM7EJ-S 260 MHz menurut referensi, kapasitas memori/pinmap dan recovery wajib diverifikasi. GSM, LCD, I2C dan SPI belum diport. |
 
 Untuk board eksperimental, jangan menebak pin atau menganggap seluruh fungsi PWM/ADC tersedia: ikuti `docs/PORTS.md` dari ZIP dan konfigurasi port. CI mock tidak membuktikan periferal fisik bekerja. Tidak ada Telegram native, kamera atau voice Tiny3 pada Nano; Telegram dapat memakai gateway ESP8266 opsional.
@@ -156,7 +158,7 @@ Untuk board eksperimental, jangan menebak pin atau menganggap seluruh fungsi PWM
 
 **MCU seharga Rp10 ribuan dapat menjadi perangkat IoT tanpa LLM, Wi-Fi atau TLS sendiri**, sepanjang port BN1 dan UART pada modul bekerja. ESP8266 tambahan bertugas sebagai gateway Telegram dan menangani seluruh jaringan; MCU tetap menjalankan CLI, GPIO dan program Blockly secara lokal.
 
-Di Configurator Nano, pilih board dan centang **Gateway ESP8266 + Bot Telegram** sebelum ekspor. ZIP berisi firmware target, firmware gateway yang dibuild terpisah, dan panduan `docs/BN1_TELEGRAM.md`. Pilihan ini mencakup Uno/Nano AVR, CH592F, BK7238, JL AC6965A dan MT6261DA (port modul murah tetap eksperimental). Harga tersebut hanya konteks harga modul MCU, belum termasuk ESP8266, regulator dan komponen lain.
+Di Configurator Nano, pilih board dan centang **Gateway ESP8266 + Bot Telegram** sebelum ekspor. ZIP berisi firmware target, firmware gateway yang dibuild terpisah, dan panduan `docs/BN1_TELEGRAM.md`. Pilihan ini mencakup Uno/Nano AVR, CH592F, BK7238, JL AC6965A MT6261DA dan BK7252N (port modul murah tetap eksperimental; BK7252N Verify only, gateway belum diuji). Harga tersebut hanya konteks harga modul MCU, belum termasuk ESP8266, regulator dan komponen lain.
 
 - Kontrol: `on led`, `off led`, `read led`, `adc sensor`, `pwm lamp 40`, `run`, `stop` — alias pin wajib diizinkan secara eksplisit dan fitur periferal bergantung port.
 - Blockly: ambil ID Telegram (`event 1` … `event 32767`) dan kirim ID notifikasi. VM tetap otonom ketika jaringan terputus; kotak pesan RAM satu slot, tanpa jaminan pengiriman.
@@ -177,9 +179,23 @@ Buka **[Edge Linux](edge.html)**. Klasifikasi perangkat Linux tidak bergantung p
 
 Pada Intel Edison dan VoCore, ZIP berisi runtime C, Makefile, CLI POSIX, editor Blockly serta panduan, bukan sketch Arduino atau bobot model. Port Linux BN1 saat ini berfokus pada GPIO digital melalui backend lokal/opsional libmraa; belum ada PWM, ADC, pull-up atau layanan jaringan native BN1 pada kedua profil ini. Program dan sumber BN1 berbagi format dengan Nano, tetapi Edison dan VoCore **bukan MCU Nano**.
 
-### Wearable MT6261DA dan modem UZ801
+### USB Host — x86 Mini / PC Stick & Android USB OTG (RP2040 add-on)
+
+**Host yang sudah mempunyai CPU, RAM, layar, dan konektivitas tidak perlu dilengkapi GPIO di motherboard.** Tambahkan RP2040 lewat USB, pisahkan kendali listrik dan timing dari OS host.
+
+| Host | Dukungan awal | Batasan |
+|---|---|---|
+| **x86 Mini PC / PC Stick (Windows / Linux x86/x64)** | BA-USB1 firmware + API/CLI Python, uji Web Serial; Configurator desktop x86_64 yang sudah ada | Tidak mengakses register GPIO motherboard; Tiny3 native khusus profil ini belum tersedia. |
+| **Android USB OTG (native)** | Project Android Studio: Activity native, UsbManager + CDC bulk endpoints; izin USB tanpa root; kontrol GPIO, ADC/PWM, I²C/SPI | Build APK melalui CI/Android Studio; kompatibilitas OTG, daya, latensi dan hardware belum diuji. Bukan WebView atau Tiny3 native. |
+
+Buka **[USB Host](usb.html)** untuk memilih x86 atau Android, ekspor kit lengkap dan uji HELLO/ARM/SAFE. [Panduan BA-USB1](ports/usb-rp2040/README.md) mencakup firmware RP2040, pinout, CLI/API Python dan sumber Android native. USB biner 64 byte memakai CRC, sequence serta lease 3 detik; GPIO/bus dikunci secara default. Aktifkan pin yang benar di `config.h`, gunakan logika 3,3 V. I²C GP4/5 dan SPI GP16–19 opsional; jangan scan bus perangkat aktif tanpa verifikasi. PWM berjalan pada hardware RP2040; pulsa lokal masih kooperatif, USB/OS bukan hard real-time.
+
+Alternatif **[RP2040 USB BN1](nano.html?board=rp2040usb)** menjalankan VM/Blockly langsung di MCU dengan CLI USB CDC. Ini firmware berbeda dari BA-USB1, bukan gabungan dua protokol. PIO/DMA, vendor-specific TinyUSB/WinUSB, integrasi Tiny3 dan Telegram pada host USB merupakan pekerjaan lanjutan; belum diklaim tersedia.
+
+### Wearable MT6261DA, kamera A9 dan modem UZ801
 
 - **MT6261DA:** pilih di Nano, ekspor dengan atau tanpa ESP8266 Telegram. Panduan PlatformIO menggunakan [WizIO-MTK](https://github.com/Wiz-IO/wizio-mtk) sebagai rujukan kompilasi Arduino, bukan firmware siap flash. Backup original dan verifikasi pin/level terlebih dahulu.
+- **BK7252N A9:** pilih Nano → BK7252N A9 (Verify only). Pakai core ArduBeken-Vision; jangan gunakan upload BK7252U untuk N. Unit aktual dan jalur flash/recovery belum terverifikasi.
 - **UZ801:** pilih di Edge Linux, ekspor BN1 dengan inventaris hardware read-only dan bridge Telegram opsional melalui Python 3/TLS di Linux. Jalankan CLI tanpa GPIO dulu; setelah verifikasi fisik, gunakan GPIO character-device dengan chip dan line offset yang diizinkan secara eksplisit. Tidak menggunakan akses register langsung. Referensi [Linux DT UZ801 v3.0](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/qcom/msm8916-yiming-uz801v3.dts) tidak membuktikan kesesuaian revisi v3.2. Tidak ada instalasi OS atau flash partisi dari eksportir. Untuk realtime keras gunakan MCU pendamping; I2C/SPI dan Tiny3 masih tahap riset.
 
 ### Modul, memori dan kompatibilitas
@@ -204,9 +220,15 @@ Guru, siswa, dan penghobi yang ingin mengenalkan **AI + elektronika** dengan per
 
 BudakAlit gratis untuk dicoba dan dipelajari. Kalau bermanfaat dan kamu ingin membantu biaya riset (board uji, komponen, LCD, listrik, hosting), dukungan sekecil apa pun sangat berarti dan mempercepat fitur berikutnya.
 
+### QRIS
+
 <p align="center"><img src="docs/gambar/qris-dukungan.png" alt="QRIS dukungan BudakAlit" width="260"></p>
 
 Penerima di aplikasi pembayaran harus **Kamonesan, Apps & Embedde** (Kuningan), **NMID `ID1026641975259`**. Bisa dibayar dari GoPay / OVO / DANA / ShopeePay / m‑banking. Kalau nama yang muncul berbeda, jangan lanjutkan dan kabari lewat Issue.
+
+### PayPal
+
+Untuk dukungan internasional, gunakan [Dukung pengembangan melalui PayPal (USD)](https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&currency_code=USD) — kanal yang sama dengan PILAR Hub. QRIS dan PayPal sukarela; klik **Lanjut ekspor .zip** tanpa transaksi jika ingin langsung mencoba.
 
 Tidak bisa berdonasi? Beri ⭐ pada repo ini dan bagikan ke guru/teman — itu pun sangat membantu.
 

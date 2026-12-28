@@ -6,6 +6,8 @@ const BOARDS=Object.freeze({uno:"arduino:avr:uno",nano:"arduino:avr:nano:cpu=atm
 const PORTS=Object.freeze({
  ch592f:{name:"CH592F",guide:"SDK resmi openwch/ch592 bukan Arduino core. Untuk Arduino: install core CH592F yang sesuai modul (lihat docs/PORTS.md). Buka arduino/BudakAlit_Portable/BudakAlit_Portable.ino, pilih board persis, edit pins_local.h lalu Verify. Tidak ada FQBN yang ditebak."},
  bk7238:{name:"BK7238",guide:"Windows Arduino IDE: install SparkleIOT Beken dari URL https://github.com/Sparkleiot/BKduino/releases/download/global/package_Sparkleiot_BK_index.json, pilih BK7238, edit pins_local.h, Verify. Alternatif LibreTiny: pio run (jangan samakan nomor pin kedua core)."},
+ bk7252n:{name:"BK7252N_A9",guide:"ArduBeken-Vision (Arduino core riset): pilih A9 BK7252N VERIFY ONLY.\narduino-cli compile --fqbn tomrzetd:bk7252:a9_bk7252n_compile arduino/BudakAlit_Portable\n# Jangan Upload: core kandidat U, bootloader N dan GPIO belum terbukti."},
+ rp2040usb:{name:"RP2040_USB_BN1",guide:"Raspberry Pi Pico RP2040 dengan Arduino-Pico core.\narduino-cli compile --fqbn rp2040:rp2040:rpipico arduino/BudakAlit_Portable\n# Edit pins_local.h sesuai pin yang aman dahulu.\n# Upload Pico via BOOTSEL; buka editor Blockly dengan USB CDC.\n# Ini firmware BN1 CLI, bukan firmware BA-USB1 biner (lihat USB Host)."},
  mt6261da:{name:"MT6261DA",guide:"MT6261DA smartwatch · WizIO-MTK (PlatformIO Arduino, compile-only). Baca docs/MT6261DA.md.\ncd arduino/BudakAlit_Portable\npio run\n# Profil upstream mtk-m66 hanya probe kompilasi, bukan pinmap smartwatch.\n# Jangan upload sebelum full backup, recovery dan board-specific bootloader terbukti."},
  jl6965a:{name:"JL_AC6965A",guide:"Install Arduino core/SDK JL AC6965A dari ArduBoard (https://arduboard.nyaahibi.web.id/); pastikan versi / board yang benar. Edit pins_local.h, pilih board pada IDE dan Verify. API dan FQBN belum terverifikasi."}
 });
@@ -386,12 +388,21 @@ function buildText(board){
 }
 function zipBytes(files,board,ff,options={}){
  if(classifyBoard(board)!=="nano")throw Error("Board bukan MCU Nano; gunakan Edge Linux");
- const gateway=!!options.gateway;
+ const gateway=!!options.gateway&&board!=="rp2040usb";
  const gatewayOnly=name=>name.startsWith("arduino/BudakAlit_BN1_Gateway/")||name==="docs/BN1_TELEGRAM.md"||name==="tests/test_bn_gateway.c";
  if(gateway&&!files["arduino/BudakAlit_BN1_Gateway/BudakAlit_BN1_Gateway.ino"])throw Error("Paket gateway belum tersedia; perbarui Configurator.");
  const out={};for(const name of Object.keys(files))if(/^(arduino|web|docs|tests|linux)\//.test(name)&&(gateway||!gatewayOnly(name)))out[name]=files[name];
  out["web/blok_nano.html"]=profileHtml(files,board,ff);
  if(!isAvr(board)){const path="arduino/BudakAlit_Portable/pins_local.h";if(!files[path])throw Error("Portable pack lama; refresh.");out[path]=ff.strToU8(ff.strFromU8(files[path]).replace('"PORTABLE"','"'+PORTS[board].name+'"'));}
+ if(board==="bk7252n"||board==="rp2040usb"){
+  const dir="arduino/BudakAlit_Portable/";
+  delete out[dir+"platformio.ini"];
+  if(board==="bk7252n"){
+   out["docs/BK7252N_A9.md"]=ff.strToU8("# BK7252N A9 — VERIFY ONLY\n\nInstall ArduBeken-Vision (https://github.com/tomrzetd/ArduBeken-Vision) sesuai docs/INSTALL.md di repo tersebut. FQBN tomrzetd:bk7252:a9_bk7252n_compile. Core kandidat BK7252U, bukan port N yang teruji. Allowlist kosong; ADC/PWM nonaktif. Tidak ada kamera, Wi-Fi, upload atau flash recipe. Backup FAL tidak membuktikan recovery; verifikasi kapasitas dan bootloader sebelum perubahan firmware. ESP8266 gateway (bila dipilih) hanya bahan riset, belum diuji pada UART A9.\n");
+  }else{
+   out["docs/RP2040_USB_BN1.md"]=ff.strToU8("# RP2040 BN1 over USB CDC\nInstall Arduino-Pico (https://github.com/earlephilhower/arduino-pico). Pilih Raspberry Pi Pico (rp2040:rp2040:rpipico); edit pins_local.h, gunakan GPIO eksternal 3.3 V yang dipastikan aman. Default allowlist kosong. Uji /info, /blok status dan editor Blockly. Program BN1 dieksekusi lokal; USB power wajib tersedia. Alternatif BA-USB1 di ports/usb-rp2040 adalah firmware biner terpisah, tidak kompatibel dengan CLI/Blockly BN1. Telegram gateway memerlukan UART target terpisah; Serial pada Pico adalah USB CDC, jangan hubungkan UART ESP8266 ke USB.\n");
+  }
+ }
  if(board==="mt6261da"){
   const dir="arduino/BudakAlit_Portable/";
   out[dir+"platformio.ini"]=ff.strToU8(MT_PIO);
@@ -457,7 +468,7 @@ function preview(){
   const e=EDGE[b];$("build").textContent=edgeBuildText(b);$("cpu").textContent=e.cpu;$("ram").textContent=e.ram;$("storage").textContent=e.storage;$("os").textContent=e.os;$("gpio").textContent=e.gpio;$("edgeRuntime").textContent=e.status||"Cross-build generik lolos";$("edgeNote").textContent=b==="uz801"?"BN1 + GPIO chardev + bridge Telegram Python opsional; RAM/storage referensi, ABI/DTB, modem dan I/O fisik belum diuji. Tidak ada image OS atau Tiny3.":"Ekspor hanya sumber Linux BN1. ABI Yocto/OpenWrt, GPIO fisik dan libmraa belum teruji pada board asli.";
   return;
  }
- $("mtGuide").hidden=b!=="mt6261da";$("build").textContent=buildText(b);$("facts").hidden=!isAvr(b);$("avrInfo").hidden=!isAvr(b);$("avrGuide").hidden=!isAvr(b);$("portGuide").hidden=isAvr(b);$("badge").textContent=isAvr(b)?"AVR · BN1":"Eksperimental · adapter BN1";
+ $("mtGuide").hidden=b!=="mt6261da";$("bkGuide").hidden=b!=="bk7252n";$("rpGuide").hidden=b!=="rp2040usb";$("gateway").disabled=b==="rp2040usb";if(b==="rp2040usb")$("gateway").checked=false;$("build").textContent=buildText(b);$("facts").hidden=!isAvr(b);$("avrInfo").hidden=!isAvr(b);$("avrGuide").hidden=!isAvr(b);$("portGuide").hidden=isAvr(b);$("badge").textContent=isAvr(b)?"AVR · BN1":"Eksperimental · adapter BN1";
 }
 $("board").onchange=preview;preview();
 let busy=false;
@@ -478,7 +489,7 @@ async function action(editor,b,gateway=false){
   else if(result.kind==="saved")$("status").textContent="✅ Tersimpan: "+result.path;
   else $("status").textContent="Permintaan unduh dikirim: "+result.path+". Periksa unduhan browser.";
  }catch(e){$("status").textContent="Gagal simpan: "+(e.message||e);}
- finally{busy=false;$("export").disabled=$("editor").disabled=$("board").disabled=false;if(!edge)$("gateway").disabled=false;}
+ finally{busy=false;$("export").disabled=$("editor").disabled=$("board").disabled=false;if(!edge)$("gateway").disabled=b==="rp2040usb";}
 }
 $("editor").onclick=()=>action(true,$("board").value);
 $("export").onclick=()=>{

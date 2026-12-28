@@ -5,7 +5,7 @@ const read = p => fs.readFileSync(path.join(root,p),"utf8");
 const ff = require(path.join(root,"vendor/fflate.min.js"));
 const pack = fs.readFileSync(path.join(root,"core/budakalit-nano.pack"));
 const nano = require(path.join(root,"app/nano.js"));
-const profiles = ["uno","nano","nano-old","ch592f","bk7238","jl6965a","mt6261da","edison","vocore","uz801"];
+const profiles = ["uno","nano","nano-old","ch592f","bk7238","jl6965a","mt6261da","bk7252n","rp2040usb","edison","vocore","uz801"];
 
 function testUI(board,mode="desktop") {
  const ids = {}, events = [], dest = {value:"/tmp/example.zip"}, failure = {value:false};
@@ -42,7 +42,7 @@ function testUI(board,mode="desktop") {
   assert.deepEqual(t.events,["modal"],board+": modal must precede any save/fetch");
   const dialog=t.el("ba-export-qris");
   assert(dialog.open);
-  assert(dialog.innerHTML.includes("docs/gambar/qris-dukungan.png")&&dialog.innerHTML.includes("ID1026641975259"));
+  assert(dialog.innerHTML.includes("docs/gambar/qris-dukungan.png")&&dialog.innerHTML.includes("ID1026641975259")&&dialog.innerHTML.includes("https://www.paypal.com/donate/"));
   t.el("ba-qris-cancel").onclick();
   assert(!dialog.open);assert.deepEqual(t.events,["modal"]);
   t.el("export").onclick();
