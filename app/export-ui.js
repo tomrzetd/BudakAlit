@@ -16,7 +16,7 @@
       <div class="ba-qris-box">
         <button id="ba-qris-x" class="ba-qris-x" type="button" aria-label="Tutup">✕</button>
         <h3 id="ba-qris-title">❤ Sebelum mengekspor…</h3>
-        <p>Ekspor sumber BudakAlit gratis. Kalau bermanfaat, dukung pengembang lewat QRIS di bawah — atau langsung lanjut ekspor.</p>
+        <p>Ekspor sumber BudakAlit gratis. Kalau bermanfaat, dukung pengembang lewat QRIS atau PayPal — atau langsung lanjut ekspor.</p>
         <p>Kalau bermanfaat dan ingin membantu biaya riset (board uji, komponen, LCD, listrik, hosting), dukungan sekecil apa pun sangat berarti dan mempercepat fitur berikutnya.</p>
         <div class="ba-qris-card">
           <img id="ba-qris-img" src="docs/gambar/qris-dukungan.png" alt="QRIS dukungan BudakAlit">
@@ -24,6 +24,7 @@
           <p class="ba-qris-id">Penerima: <b>Kamonesan, Apps &amp; Embedde</b> (Kuningan)<br>NMID <b>ID1026641975259</b></p>
           <small>Scan dari GoPay / OVO / DANA / ShopeePay / m-banking. Pastikan nama penerima sama persis sebelum membayar.</small>
         </div>
+        <p style="text-align:center"><b><a href="https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&amp;currency_code=USD" target="_blank" rel="noopener noreferrer">Dukung lewat PayPal (USD)</a></b></p>
         <p class="ba-qris-note">Tidak bisa berdonasi? Bantu dengan memberi ⭐ di repo GitHub dan membagikannya ke guru/teman. Terima kasih!</p>
         <div class="ba-qris-actions">
           <button id="ba-qris-cancel" type="button" autofocus>Batal</button>

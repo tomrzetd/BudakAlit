@@ -1,6 +1,7 @@
 name: Desktop build
 
-# PR/main: build preview installers and upload Actions artifacts.
+# PR/main: compile and verify preview installers without consuming artifact quota.
+# Manual builds: upload preview artifacts; version tags retain release publication.
 # Version tag push: publish the same artifacts to GitHub Releases after both builds pass.
 # Manual run: artifacts only (even if a tag is selected).
 on:
@@ -11,6 +12,8 @@ on:
       - 'index.html'
       - 'nano.html'
       - 'edge.html'
+      - 'usb.html'
+      - 'ports/usb-rp2040/**'
       - 'perintah.html'
       - 'manifest.webmanifest'
       - 'sw.js'
@@ -27,6 +30,8 @@ on:
       - 'index.html'
       - 'nano.html'
       - 'edge.html'
+      - 'usb.html'
+      - 'ports/usb-rp2040/**'
       - 'perintah.html'
       - 'manifest.webmanifest'
       - 'sw.js'
@@ -75,7 +80,7 @@ jobs:
           node tests/edge_export.cjs
           node tests/legacy_export.cjs
           node tests/export_ui.cjs
-          for f in index.html nano.html edge.html perintah.html manifest.webmanifest sw.js app/export-ui.js docs/gambar/qris-dukungan.png core/budakalit.pack core/budakalit-nano.pack core/budakalit-stm-tg.pack; do
+          for f in index.html nano.html edge.html usb.html perintah.html manifest.webmanifest sw.js app/export-ui.js docs/gambar/qris-dukungan.png core/budakalit.pack core/budakalit-nano.pack core/budakalit-stm-tg.pack; do
             cmp "$f" "desktop/frontend/$f"
           done
 
@@ -139,12 +144,14 @@ jobs:
           cp desktop/src-tauri/target/release/bundle/appimage/*.AppImage dist/
 
       - name: Upload artifacts
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
         with:
           name: budakalit-desktop-${{ matrix.label }}
           path: dist/*
           if-no-files-found: error
           overwrite: true
+          retention-days: 3
 
   publish:
     needs: build

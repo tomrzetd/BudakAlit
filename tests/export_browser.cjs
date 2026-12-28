@@ -21,7 +21,7 @@ const server=http.createServer((q,r)=>{
  });
  const page=await context.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- for(const board of ["uno","nano","nano-old","ch592f","bk7238","jl6965a","mt6261da","edison","vocore","uz801"]){
+ for(const board of ["uno","nano","nano-old","ch592f","bk7238","jl6965a","mt6261da","bk7252n","rp2040usb","edison","vocore","uz801"]){
   const edge=["edison","vocore","uz801"].includes(board),name=(edge?"budakalit_edge_":"budakalit_nano_")+board+(edge?"_bn1":"")+".zip";
   await page.goto(base+"/"+(edge?"edge":"nano")+".html?board="+board);
   const gateway=["bk7238","mt6261da"].includes(board);if(gateway)await page.locator("#gateway").check();

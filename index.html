@@ -116,6 +116,7 @@ html.appshell .sitemap{display:none}
     <button data-tab="papan" aria-selected="false">🔌 Papan Rangkai</button>
     <a class="nano-link" href="nano.html">Nano / MCU</a>
     <a class="nano-link" href="edge.html">Edge Linux</a>
+    <a class="nano-link" href="usb.html">USB Host</a>
     <button class="heart" id="dukung" aria-selected="false">❤ Dukung</button>
     <button class="heart" id="install" hidden>⬇ Pasang</button>
   </nav></header>
@@ -171,7 +172,8 @@ html.appshell .sitemap{display:none}
       <p class="qris-id">Penerima: <b>Kamonesan, Apps &amp; Embedde</b> (Kuningan)<br>NMID <b>ID1026641975259</b></p>
       <small>Scan dari GoPay / OVO / DANA / ShopeePay / m-banking. Pastikan nama penerima sama persis sebelum membayar.</small>
     </div>
-    <p style="font-size:13px;color:var(--mute)">Tidak bisa berdonasi? Bantu dengan memberi ⭐ di repo GitHub dan membagikannya ke guru/teman. Terima kasih!</p>
+    <p style="text-align:center"><b><a href="https://www.paypal.com/donate/?business=jatihisivalley%40gmail.com&amp;currency_code=USD" target="_blank" rel="noopener noreferrer">Dukung lewat PayPal (USD)</a></b></p>
+        <p style="font-size:13px;color:var(--mute)">Tidak bisa berdonasi? Bantu dengan memberi ⭐ di repo GitHub dan membagikannya ke guru/teman. Terima kasih!</p>
     <div class="modal-act"><button id="qrisOk">Tutup</button><button class="pri" id="qrisGo" hidden>⬇ Lanjut ekspor .zip</button></div>
   </div>
 </div>
@@ -207,7 +209,10 @@ function renderBoards() {
     '<a class="bd bd-link" href="edge.html?board=edison"><b>Intel Edison (x86)</b><small>Linux · BN1 eksperimental · Tiny3 belum tersedia</small></a>'+
     '<a class="bd bd-link" href="edge.html?board=vocore"><b>VoCore 1.0 RT5350F (MIPS32)</b><small>Linux · BN1 eksperimental · Tiny3 belum tersedia</small></a>'+
     '<a class="bd bd-link" href="edge.html?board=uz801"><b>FY_UZ801_V3.2 (MSM8916)</b><small>Linux · BN1 / Telegram eksperimental</small></a>'+
-    '<a class="bd bd-link" href="nano.html?board=mt6261da"><b>MediaTek MT6261DA</b><small>Nano · BN1 compile probe</small></a>';
+    '<a class="bd bd-link" href="nano.html?board=mt6261da"><b>MediaTek MT6261DA</b><small>Nano · BN1 compile probe</small></a>'+
+    '<a class="bd bd-link" href="nano.html?board=bk7252n"><b>BK7252N A9 camera</b><small>Nano · Verify only</small></a>'+
+    '<a class="bd bd-link" href="usb.html?host=x86"><b>x86 Mini / PC Stick</b><small>USB RP2040 · Windows / Linux</small></a>'+
+    '<a class="bd bd-link" href="usb.html?host=android"><b>Android USB OTG</b><small>Native APK · USB RP2040</small></a>';
 
 }
 function renderFeats() {
@@ -307,7 +312,7 @@ $("write").onclick = () => { if (exportBlock(last)) return; openQris(true); };
 // modal dukungan
 function openQris(forExport) {
   $("qrisHead").textContent = forExport ? "❤ Sebelum mengekspor…" : "❤ Dukung pengembang BudakAlit";
-  $("qrisMsg").textContent = forExport ? "Ekspor sumber BudakAlit gratis. Kalau bermanfaat, dukung pengembang lewat QRIS di bawah — atau langsung lanjut ekspor."
+  $("qrisMsg").textContent = forExport ? "Ekspor sumber BudakAlit gratis. Kalau bermanfaat, dukung pengembang lewat QRIS atau PayPal — atau langsung lanjut ekspor."
                                        : "BudakAlit gratis untuk dicoba dan dipelajari.";
   $("qrisGo").hidden = !forExport; $("qrisOk").textContent = forExport ? "Batal" : "Tutup";
   $("qris").hidden = false;
