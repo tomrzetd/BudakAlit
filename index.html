@@ -205,7 +205,9 @@ function renderBoards() {
   $("boards").innerHTML = '<div class="board-family">MCU AI</div>'+entries.filter(([,b])=>b.fmt!=="linux").map(button).join("")+
     '<div class="board-family">Edge Linux</div>'+entries.filter(([,b])=>b.fmt==="linux").map(button).join("")+
     '<a class="bd bd-link" href="edge.html?board=edison"><b>Intel Edison (x86)</b><small>Linux · BN1 eksperimental · Tiny3 belum tersedia</small></a>'+
-    '<a class="bd bd-link" href="edge.html?board=vocore"><b>VoCore 1.0 RT5350F (MIPS32)</b><small>Linux · BN1 eksperimental · Tiny3 belum tersedia</small></a>';
+    '<a class="bd bd-link" href="edge.html?board=vocore"><b>VoCore 1.0 RT5350F (MIPS32)</b><small>Linux · BN1 eksperimental · Tiny3 belum tersedia</small></a>'+
+    '<a class="bd bd-link" href="edge.html?board=uz801"><b>FY_UZ801_V3.2 (MSM8916)</b><small>Linux · BN1 / Telegram eksperimental</small></a>'+
+    '<a class="bd bd-link" href="nano.html?board=mt6261da"><b>MediaTek MT6261DA</b><small>Nano · BN1 compile probe</small></a>';
 
 }
 function renderFeats() {
@@ -356,3 +358,4 @@ addEventListener("appinstalled", () => { const b = document.getElementById("inst
 <script src="app/desktop.js"></script>
 </body>
 </html>
+
