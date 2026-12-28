@@ -148,6 +148,7 @@ Buka **[Nano / MCU](nano.html)**. Bytecode BN1 berjalan pada MCU melalui runtime
 | **CH592F (QingKe RISC-V4C)** | Eksperimen kontrol deterministik modul murah | Adapter Arduino eksperimental; core/vendor dan pinmap unit aktual harus diverifikasi. GPIO allowlist kosong secara default. BLE khusus chip belum terintegrasi. |
 | **BK7238** | CLI/BN1 dan GPIO modul murah | Build adapter dengan LibreTiny 1.14.0 lolos CI; sekitar 201.996 B flash / 56.044 B RAM statis termasuk core. Adapter BKduino/board fisik belum divalidasi; allowlist wajib diisi; Wi-Fi/BLE khusus belum terintegrasi. |
 | **JieLi JL AC6965A** | Eksperimen CLI/BN1 dan GPIO modul Bluetooth murah | Adapter Arduino eksperimental; SDK/core yang sesuai dan pemetaan pin wajib diverifikasi. Audio, BLE dan fitur Bluetooth khusus belum terintegrasi. Allowlist kosong secara default. |
+| **MediaTek MT6261DA (smartwatch)** | BN1 CLI/Blockly, eksperimen perangkat wearable murah | WizIO-MTK Arduino PlatformIO compile probe (referensi M66, bukan board smartwatch); ARM7EJ-S 260 MHz menurut referensi, kapasitas memori/pinmap dan recovery wajib diverifikasi. GSM, LCD, I2C dan SPI belum diport. |
 
 Untuk board eksperimental, jangan menebak pin atau menganggap seluruh fungsi PWM/ADC tersedia: ikuti `docs/PORTS.md` dari ZIP dan konfigurasi port. CI mock tidak membuktikan periferal fisik bekerja. Tidak ada Telegram native, kamera atau voice Tiny3 pada Nano; Telegram dapat memakai gateway ESP8266 opsional.
 
@@ -155,7 +156,7 @@ Untuk board eksperimental, jangan menebak pin atau menganggap seluruh fungsi PWM
 
 **MCU seharga Rp10 ribuan dapat menjadi perangkat IoT tanpa LLM, Wi-Fi atau TLS sendiri**, sepanjang port BN1 dan UART pada modul bekerja. ESP8266 tambahan bertugas sebagai gateway Telegram dan menangani seluruh jaringan; MCU tetap menjalankan CLI, GPIO dan program Blockly secara lokal.
 
-Di Configurator Nano, pilih board dan centang **Gateway ESP8266 + Bot Telegram** sebelum ekspor. ZIP berisi firmware target, firmware gateway yang dibuild terpisah, dan panduan `docs/BN1_TELEGRAM.md`. Pilihan ini mencakup Uno/Nano AVR, CH592F, BK7238 dan JL AC6965A (port modul murah tetap eksperimental). Harga tersebut hanya konteks harga modul MCU, belum termasuk ESP8266, regulator dan komponen lain.
+Di Configurator Nano, pilih board dan centang **Gateway ESP8266 + Bot Telegram** sebelum ekspor. ZIP berisi firmware target, firmware gateway yang dibuild terpisah, dan panduan `docs/BN1_TELEGRAM.md`. Pilihan ini mencakup Uno/Nano AVR, CH592F, BK7238, JL AC6965A dan MT6261DA (port modul murah tetap eksperimental). Harga tersebut hanya konteks harga modul MCU, belum termasuk ESP8266, regulator dan komponen lain.
 
 - Kontrol: `on led`, `off led`, `read led`, `adc sensor`, `pwm lamp 40`, `run`, `stop` — alias pin wajib diizinkan secara eksplisit dan fitur periferal bergantung port.
 - Blockly: ambil ID Telegram (`event 1` … `event 32767`) dan kirim ID notifikasi. VM tetap otonom ketika jaringan terputus; kotak pesan RAM satu slot, tanpa jaminan pengiriman.
@@ -172,8 +173,14 @@ Buka **[Edge Linux](edge.html)**. Klasifikasi perangkat Linux tidak bergantung p
 | **NVIDIA Jetson TK1 (Tegra K1, ARMv7/armhf)** | Tiny3 S/M; RAM 2 GB | Eksperimen AI mungil CPU + otomasi Linux, USB/ALSA, jaringan LAN/dongle | Ubuntu 14.04/GCC 4.8 lawas; toolchain dan driver harus cocok. Batasan modul serupa H6; tidak mengklaim CUDA atau benchmark GPU. |
 | **Intel Edison (x86 32-bit Atom)** | BN1 Linux CLI/Blockly; RAM 1 GB; sysfs/opsional libmraa | Menghidupkan kembali SBC Yocto: CLI deterministik, GPIO digital, program blok | Cross-build x86 32-bit generik lolos. ABI Yocto, libmraa dan pinmux pada Edison fisik belum teruji. Tiny3 S/M masih kandidat, bukan port siap pakai. |
 | **VoCore 1.0 RT5350F (MIPS32 little-endian)** | BN1 Linux CLI/Blockly; profil 32 MB RAM | Otomasi ringan OpenWrt dan GPIO digital; runtime kecil tanpa model | Cross-build MIPS32 generik lolos. Periksa ABI OpenWrt, libc, flash, pinmux/GPIO aktual. Tiny3 S/M belum tersedia; jangan menyamakan build generik dengan firmware OpenWrt siap flash. |
+| **FY_UZ801_V3.2 (Qualcomm MSM8916)** | BN1 Linux CLI/Blockly, GPIO chardev, bridge Telegram Python opsional; RAM 512 MB / eMMC 4 GB referensi | Memanfaatkan modem USB 4G murah sebagai node IoT Linux dengan internet yang sudah dikonfigurasi | Eksperimental: board/DTB, kapasitas fisik, ABI, modem dan pin belum teruji; tidak ada Tiny3, PWM, ADC atau blok I2C/SPI. |
 
 Pada Intel Edison dan VoCore, ZIP berisi runtime C, Makefile, CLI POSIX, editor Blockly serta panduan, bukan sketch Arduino atau bobot model. Port Linux BN1 saat ini berfokus pada GPIO digital melalui backend lokal/opsional libmraa; belum ada PWM, ADC, pull-up atau layanan jaringan native BN1 pada kedua profil ini. Program dan sumber BN1 berbagi format dengan Nano, tetapi Edison dan VoCore **bukan MCU Nano**.
+
+### Wearable MT6261DA dan modem UZ801
+
+- **MT6261DA:** pilih di Nano, ekspor dengan atau tanpa ESP8266 Telegram. Panduan PlatformIO menggunakan [WizIO-MTK](https://github.com/Wiz-IO/wizio-mtk) sebagai rujukan kompilasi Arduino, bukan firmware siap flash. Backup original dan verifikasi pin/level terlebih dahulu.
+- **UZ801:** pilih di Edge Linux, ekspor BN1 dengan inventaris hardware read-only dan bridge Telegram opsional melalui Python 3/TLS di Linux. Jalankan CLI tanpa GPIO dulu; setelah verifikasi fisik, gunakan GPIO character-device dengan chip dan line offset yang diizinkan secara eksplisit. Tidak menggunakan akses register langsung. Referensi [Linux DT UZ801 v3.0](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/qcom/msm8916-yiming-uz801v3.dts) tidak membuktikan kesesuaian revisi v3.2. Tidak ada instalasi OS atau flash partisi dari eksportir. Untuk realtime keras gunakan MCU pendamping; I2C/SPI dan Tiny3 masih tahap riset.
 
 ### Modul, memori dan kompatibilitas
 
@@ -212,3 +219,4 @@ Dibuat oleh: `rizalabdurrahman05@guru.smp.belajar.id`
 Repo ini **belum memakai lisensi terbuka**. Sumber BudakAlit (mesin Tiny, model, blok, rute fakta) adalah hak cipta pembuat dan disediakan untuk **dicoba dan dipelajari**, bukan untuk dipakai ulang atau didistribusikan ulang di luar itu. Bila ingin memakai ulang atau mengembangkan, silakan **hubungi pembuat lebih dulu**. Rencananya seluruh sumber akan dibuka setelah proyek balik modal. Lihat [`LICENSE`](LICENSE).
 
 Komponen pihak ketiga tetap pada lisensinya masing‑masing (fflate — MIT; aset gambar dari PILAR Rangkai Lab — MIT).
+
