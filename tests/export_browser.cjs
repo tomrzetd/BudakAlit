@@ -21,10 +21,10 @@ const server=http.createServer((q,r)=>{
  });
  const page=await context.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- for(const board of ["uno","nano","nano-old","ch592f","bk7238","jl6965a","edison","vocore"]){
-  const edge=["edison","vocore"].includes(board),name=(edge?"budakalit_edge_":"budakalit_nano_")+board+(edge?"_bn1":"")+".zip";
+ for(const board of ["uno","nano","nano-old","ch592f","bk7238","jl6965a","mt6261da","edison","vocore","uz801"]){
+  const edge=["edison","vocore","uz801"].includes(board),name=(edge?"budakalit_edge_":"budakalit_nano_")+board+(edge?"_bn1":"")+".zip";
   await page.goto(base+"/"+(edge?"edge":"nano")+".html?board="+board);
-  const gateway=board==="bk7238";if(gateway)await page.locator("#gateway").check();
+  const gateway=["bk7238","mt6261da"].includes(board);if(gateway)await page.locator("#gateway").check();
   await page.locator("#export").click();
   assert(await page.locator("#ba-export-qris").isVisible());
   await page.locator("#ba-qris-img").evaluate(async el=>{await el.decode()});
@@ -40,7 +40,7 @@ const server=http.createServer((q,r)=>{
   await page.locator("#ba-qris-go").click();
   await page.waitForFunction(()=>document.getElementById("status").textContent.includes("Tersimpan:"));
   const calls=await page.evaluate(()=>window.calls);
-  assert.deepEqual(calls.map(c=>c.step),["save","write_zip"]);assert.equal(calls[0].name,gateway?"budakalit_nano_bk7238_telegram.zip":name);
+  assert.deepEqual(calls.map(c=>c.step),["save","write_zip"]);assert.equal(calls[0].name,gateway?"budakalit_nano_"+board+"_telegram.zip":name);
   const zip=ff.unzipSync(Buffer.from(calls[1].args.zipB64,"base64"));
   assert.equal(!!zip["docs/BN1_TELEGRAM.md"],gateway);assert(zip["BUILD.txt"]);assert(zip[edge?"web/blok_bn1.html":"web/blok_nano.html"]);
   await page.locator("#editor").click();
@@ -74,3 +74,4 @@ const server=http.createServer((q,r)=>{
  await picker.close();
  }finally{await b.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
+

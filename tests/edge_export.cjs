@@ -3,17 +3,23 @@ const root=path.resolve(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p
 const ff=require(path.join(root,"vendor/fflate.min.js")),api=require(path.join(root,"app/nano.js"));
 const pack=api.decode(Uint8Array.from(fs.readFileSync(path.join(root,"core/budakalit-nano.pack"))).buffer,ff);
 assert.equal(api.classifyBoard("edison"),"edge");assert.equal(api.classifyBoard("vocore"),"edge");assert.equal(api.classifyBoard("uno"),"nano");
-assert.equal(api.classifyBoard("toString"),null);
+assert.equal(api.classifyBoard("toString"),null);assert.equal(api.classifyBoard("uz801"),"edge");assert.equal(api.classifyBoard("mt6261da"),"nano");
 assert.throws(()=>api.zipBytes(pack,"edison",ff),/Edge Linux/);assert.throws(()=>api.edgeZipBytes(pack,"uno",ff));
-for(const board of ["edison","vocore"]){
+for(const board of ["edison","vocore","uz801"]){
  const files=ff.unzipSync(api.edgeZipBytes(pack,board,ff));
- assert.deepEqual(Object.keys(files).sort(),["BUILD.txt","README.md","linux/Makefile","linux/main.c","runtime/bn1/bn_cli.c","runtime/bn1/bn_cli.h","runtime/bn1/nano_vm.c","runtime/bn1/nano_vm.h","web/blok_bn1.html"].sort());
+ assert.deepEqual(Object.keys(files).sort(),["BUILD.txt","README.md","linux/Makefile","linux/main.c","runtime/bn1/bn_cli.c","runtime/bn1/bn_cli.h","runtime/bn1/nano_vm.c","runtime/bn1/nano_vm.h","web/blok_bn1.html",...(board==="uz801"?["linux/inventory.sh","linux/telegram_bridge.py"]:[])].sort());
  const get=p=>ff.strFromU8(files[p]);
  assert(get("BUILD.txt").includes("--board "+board.toUpperCase()));
  assert(get("linux/Makefile").includes("PORT := ../runtime/bn1"));
  assert(get("web/blok_bn1.html").includes('data-profile="portable"'));
  assert(get("web/blok_bn1.html").includes("BudakAlit Edge Linux · Blockly"));
- assert(get("README.md").includes("Tiny3 S/M masih kandidat port"));
+ if(board==="uz801"){
+  assert(get("linux/main.c").includes("GPIO_GET_LINEHANDLE_IOCTL"));
+  assert(get("linux/main.c").includes("--gpiochip"));
+  assert(!get("linux/main.c").includes("/dev/mem"));
+  assert(get("README.md").includes("Tiny3 S/M"));
+  assert(get("linux/telegram_bridge.py").includes("BN_TG_CHAT_ID"));
+ }else assert(get("README.md").includes("Tiny3 S/M masih kandidat port"));
  if(process.argv[2])for(const [key,value] of Object.entries(files)){
   const dest=path.join(process.argv[2],board,key);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,value);
  }
@@ -35,5 +41,8 @@ function init(family,query){
 let a=init("edge","?board=vocore");assert.equal(a.ids.board.value,"vocore");assert.equal(a.ids.ram.textContent,"32 MB");assert.equal(a.ids.os.textContent,"OpenWrt");
 a=init("edge","?board=edison");assert.equal(a.ids.ram.textContent,"1 GB");
 a=init("nano","?board=edison");assert.equal(a.redirect,"edge.html?board=edison");
+a=init("edge","?board=uz801");assert.equal(a.ids.board.value,"uz801");assert(a.ids.edgeRuntime.textContent.includes("Eksperimental"));
+a=init("nano","?board=mt6261da");assert.equal(a.ids.mtGuide.hidden,false);assert(a.ids.build.textContent.includes("pio run"));
 a=init("nano","?board=uno");assert.equal(a.ids.board.value,"uno");assert.equal(a.ids.badge.textContent,"AVR · BN1");
-console.log("Edge Linux classification, navigation, both Linux-only ZIP exports, editor branding and PWA/desktop assets PASS");
+console.log("Edge Linux classification, navigation, all Linux-only ZIP exports, editor branding and PWA/desktop assets PASS");
+

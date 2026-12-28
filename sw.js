@@ -4,7 +4,7 @@
  * - Aplikasi desktop (Tauri): service worker tidak dipakai; registrasi & cache yang tersisa dibersihkan.
  * Ganti VER setiap rilis.
  */
-const VER = "budakalit-r12";
+const VER = "budakalit-r13";
 const IS_APP = self.location.protocol === "tauri:" || /(^|\.)tauri\.localhost$/.test(self.location.hostname);
 
 if (IS_APP) {
@@ -43,3 +43,4 @@ if (IS_APP) {
     }
   });
 }
+

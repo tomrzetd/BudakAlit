@@ -9,12 +9,12 @@
 <main>
 <section>
 <h2>Edge Linux · port eksperimental</h2>
-<label for="board">Board Linux</label><select id="board"><option value="edison">Intel Edison (x86)</option><option value="vocore">VoCore 1.0 RT5350F (MIPS32)</option></select>
+<label for="board">Board Linux</label><select id="board"><option value="edison">Intel Edison (x86)</option><option value="vocore">VoCore 1.0 RT5350F (MIPS32)</option><option value="uz801">FY_UZ801_V3.2 · Qualcomm MSM8916</option></select>
 <dl class="edge-spec"><dt>Prosesor</dt><dd id="cpu"></dd><dt>Sistem operasi</dt><dd id="os"></dd><dt>GPIO</dt><dd id="gpio"></dd></dl>
-<div class="facts"><div><strong id="ram"></strong><small>RAM fisik</small></div><div><strong id="storage"></strong><small>Penyimpanan fisik</small></div></div>
+<div class="facts"><div><strong id="ram"></strong><small>RAM (periksa unit)</small></div><div><strong id="storage"></strong><small>Penyimpanan (periksa unit)</small></div></div>
 <h2>Runtime &amp; ekspor</h2>
-<table><tr><th>Runtime</th><th>Status</th></tr><tr><td>BN1 · deterministic CLI / Blockly</td><td><span class="badge">Cross-build generik lolos</span></td></tr><tr><td>Tiny3 S/M · AI</td><td>Port dan benchmark belum tersedia</td></tr></table>
-<p class="muted">Ekspor hanya sumber Linux BN1. ABI Yocto/OpenWrt, GPIO fisik dan libmraa belum teruji pada board asli.</p>
+<table><tr><th>Runtime</th><th>Status</th></tr><tr><td>BN1 · deterministic CLI / Blockly</td><td><span class="badge" id="edgeRuntime">Cross-build generik lolos</span></td></tr><tr><td>Tiny3 S/M · AI</td><td>Port dan benchmark belum tersedia</td></tr></table>
+<p class="muted" id="edgeNote">Ekspor hanya sumber Linux BN1. ABI Yocto/OpenWrt, GPIO fisik dan libmraa belum teruji pada board asli.</p>
 <div class="actions"><button id="export" class="primary">⬇ Ekspor Linux BN1 .zip</button><button id="editor">⬇ Editor Blockly</button></div>
 <p id="status" role="status">Paket tanpa model AI dan tanpa sketch Arduino.</p><pre id="build"></pre>
 </section>
@@ -22,8 +22,9 @@
 <h2>Edge Linux · Configurator AI</h2>
 <p class="muted">Dua board Linux yang sudah memiliki profil Tiny3 di Configurator utama.</p>
 <div class="edge-links"><a href="index.html?board=opi_lite2"><b>Orange Pi Lite2 · Allwinner H6</b><small>ARM Cortex-A53 · Linux · buka profil AI / modul</small></a><a href="index.html?board=jetson_tk1"><b>NVIDIA Jetson TK1</b><small>ARM Cortex-A15 · Linux · buka profil AI / modul</small></a></div>
-<h2 style="margin-top:20px">Cara pakai Edison / VoCore</h2>
-<ol><li>Ekstrak ZIP; ikuti <code>BUILD.txt</code> dan <code>README.md</code>. Build dengan toolchain/sysroot yang cocok dengan firmware.</li><li>Mulai CLI tanpa GPIO. Untuk GPIO, verifikasi pinmux dan izin dengan <code>--pin N</code>; jangan gunakan nomor pin yang belum diketahui.</li><li>Buka <code>web/blok_bn1.html</code>, ekspor <code>program.bn1</code> dan jalankan via CLI Linux di board.</li></ol>
-<p class="warn">Keduanya adalah SBC Linux, bukan Nano MCU. BN1 sekarang merupakan mode ringan; Tiny3 tidak diaktifkan sebelum port dan benchmark selesai. Gunakan OS lama pada jaringan terisolasi.</p>
+<h2 style="margin-top:20px">Cara pakai Edge Linux</h2>
+<ol><li>Ekstrak ZIP; ikuti <code>BUILD.txt</code> dan <code>README.md</code>. Build dengan toolchain/sysroot yang cocok dengan firmware.</li><li>Mulai CLI tanpa GPIO. Untuk GPIO, ikuti opsi board di BUILD.txt, verifikasi pinmux dan izin; jangan gunakan nomor pin yang belum diketahui.</li><li>Buka <code>web/blok_bn1.html</code>, ekspor <code>program.bn1</code> dan jalankan via CLI Linux di board.</li></ol>
+<p class="warn">Semua profil ini adalah komputer Linux, bukan Nano MCU. BN1 sekarang merupakan mode ringan; Tiny3 tidak diaktifkan sebelum port dan benchmark selesai. Gunakan OS lama pada jaringan terisolasi.</p>
 </section>
 </main><script src="vendor/fflate.min.js"></script><script src="app/export-ui.js"></script><script src="app/nano.js"></script></body></html>
+
