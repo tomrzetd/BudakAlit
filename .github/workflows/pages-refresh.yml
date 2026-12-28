@@ -1,0 +1,63 @@
+name: Refresh BudakAlit Pages
+
+# Some bot/API pushes do not trigger the branch-based Pages build automatically.
+# Use the existing Pages source and request a rebuild only when necessary.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'nano.html'
+      - 'edge.html'
+      - 'usb.html'
+      - 'perintah.html'
+      - 'app/**'
+      - 'vendor/**'
+      - 'core/**'
+      - 'docs/**'
+      - 'ports/usb-rp2040/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - '.nojekyll'
+      - '.github/workflows/pages-refresh.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+
+concurrency:
+  group: budakalit-pages-refresh
+  cancel-in-progress: false
+
+jobs:
+  request:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect existing publishing source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Do not silently change settings, custom domains, or visibility.
+          site="$(gh api "repos/$GITHUB_REPOSITORY/pages")"
+          echo "$site" | jq '{html_url,status,build_type,source}'
+          if ! jq -e '.build_type == "legacy" and .source.branch == "main" and .source.path == "/"' <<< "$site" >/dev/null; then
+            echo "::error::Expected existing branch-based Pages source main (/). Check Settings > Pages."
+            exit 1
+          fi
+      - name: Request build of latest main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # If a native branch build already covers this revision, don't duplicate it.
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/pages/builds?per_page=1")"
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]] && jq -e --arg sha "$GITHUB_SHA" '.[0] | .commit == $sha and (.status == "built" or .status == "building" or .status == "queued")' <<< "$latest" >/dev/null; then
+            echo "Pages already has a build for $GITHUB_SHA"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
